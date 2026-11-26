@@ -1,9 +1,10 @@
 import argparse
 import os
-import numpy as np
 import pandas as pd
 from src.utils import metrics
 from . import baselines, features, lstm_model
+from .blended_model import fit_predict_blended
+from .paper_ensemble import fit_predict_paper_ensemble
 
 PROCESSED_DIR = os.path.join("data", "processed")
 RESULTS_DIR = "results"
@@ -30,60 +31,61 @@ def split_point(ci):
     return ci.index[int(0.8 * len(ci))]
 
 
-def gbm_forecast(ci, horizon, train_end):
-    """Gradient boosting, one model per horizon. Returns (name, Series) or None."""
-    X, y = features.make_supervised(ci, horizon)
-    train = X.index <= train_end - pd.Timedelta(hours=horizon)   # targets inside train period
-    test = X.index > train_end
-    try:
-        import lightgbm as lgb
-        model = lgb.LGBMRegressor(n_estimators=400, learning_rate=0.05, num_leaves=31,
-                                  subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
-                                  random_state=0, verbose=-1)
-        name = "lightgbm"
-    except ImportError:
-        try:
-            from sklearn.ensemble import HistGradientBoostingRegressor
-            model = HistGradientBoostingRegressor(max_iter=400, learning_rate=0.05,
-                                                  random_state=0)
-            name = "hist_gbm(sklearn)"
-        except ImportError:
-            return None
-    model.fit(X[train], y[train])
-    return name, pd.Series(model.predict(X[test]), index=X.index[test])
-
-
 def evaluate_region(region, use_lstm=True):
     ci = _load(region)
     train_end = split_point(ci)
     print(f"\n[{region}] {len(ci)} hours | train up to {train_end} | "
           f"test {(ci.index > train_end).sum()} hours")
 
-    lstm_preds = {}
-    if use_lstm and lstm_model.available():
-        print("    training LSTM (this can take a few minutes)...")
-        lstm_preds = lstm_model.fit_predict(ci, HORIZONS, train_end)
-    elif use_lstm:
-        print("    PyTorch not installed: LSTM skipped (pip install torch to include it)")
+    exogenous = features.load_exogenous(region, ci.index)
+    include_lstm = use_lstm and lstm_model.available()
+    if use_lstm and not include_lstm:
+        print("    PyTorch not installed: paper ensemble will use XGBoost only")
+    elif include_lstm:
+        print("    training paper-aligned XGBoost/LSTM ensemble...")
+    paper = fit_predict_paper_ensemble(
+        ci,
+        HORIZONS,
+        train_end,
+        exogenous=exogenous,
+        use_lstm=include_lstm,
+    )
+    if paper is None:
+        print("    XGBoost not installed: paper forecasting model skipped")
 
     rows = []
     for h in HORIZONS:
         preds = baselines.all_baselines(ci, h)
-        gbm = gbm_forecast(ci, h, train_end)
-        if gbm:
-            preds[gbm[0]] = gbm[1]
+        blended = fit_predict_blended(ci, h, train_end)
+        blend_metadata = {}
+        if blended:
+            selected_model, forecast, baseline_name, model_weight = blended
+            preds["validation_tuned_blend"] = forecast
+            blend_metadata = {
+                "selected_model": selected_model,
+                "blend_baseline": baseline_name,
+                "model_weight": model_weight,
+            }
         else:
-            print("    no gradient-boosting library found (pip install lightgbm)")
-        if h in lstm_preds:
-            preds["lstm"] = lstm_preds[h]
+            print("    no gradient-boosting library found; ML blend skipped")
+        paper_metadata = {}
+        if paper is not None:
+            for model_name, model_predictions in paper["forecasts"].items():
+                preds[model_name] = model_predictions[h]
+            paper_metadata = paper["metadata"][h]
 
         frame = pd.DataFrame(preds)
         frame["y_true"] = ci.shift(-h)
         frame = frame[frame.index > train_end].dropna()      # same rows for every model
         for model in preds:
             sc = metrics.forecast_scores(frame["y_true"], frame[model])
-            rows.append({"region": region, "horizon_h": h, "model": model,
-                         "n_test": len(frame), **sc})
+            row = {"region": region, "horizon_h": h, "model": model,
+                   "n_test": len(frame), **sc}
+            if model == "validation_tuned_blend":
+                row.update(blend_metadata)
+            if model == "paper_ensemble":
+                row.update(paper_metadata)
+            rows.append(row)
     res = pd.DataFrame(rows)
     base = res[res.model == "persistence"].set_index("horizon_h")["MAE"]
     res["MAE_vs_persistence_%"] = (

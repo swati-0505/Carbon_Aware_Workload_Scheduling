@@ -3,7 +3,7 @@ import os
 import time
 import numpy as np
 import pandas as pd
-from src.forecasting import features
+from src.forecasting.blended_model import fit_predict_blended
 from src.scheduling import baseline_scheduler, job_generator, rule_based_scheduler
 from src.scheduling.baseline_scheduler import earliest_feasible, feasible_starts
 from src.utils import metrics
@@ -26,29 +26,25 @@ def _load(region):
         raise ValueError(f"{path} has gaps. Run: python src\\data\\fix_gaps.py")
     return s
 
-def _make_model():
-    try:
-        import lightgbm as lgb
-        return "lightgbm", lgb.LGBMRegressor(
-            n_estimators=400, learning_rate=0.05, num_leaves=31, subsample=0.8,
-            subsample_freq=1, colsample_bytree=0.8, random_state=0, verbose=-1)
-    except ImportError:
-        from sklearn.ensemble import HistGradientBoostingRegressor
-        return "hist_gbm(sklearn)", HistGradientBoostingRegressor(
-            max_iter=400, learning_rate=0.05, random_state=0)
-
 def build_forecasts(ci, train_end, pos):
     n = len(ci)
     P = np.full((n, len(HORIZON_GRID)), np.nan)
-    name = None
     for j, h in enumerate(HORIZON_GRID):
-        X, y = features.make_supervised(ci, h)
-        train = X.index <= train_end - pd.Timedelta(hours=h) 
-        name, model = _make_model()
-        model.fit(X[train], y[train])
-        Xo = features.make_features(ci, h).iloc[pos:].dropna()
-        P[ci.index.get_indexer(Xo.index), j] = model.predict(Xo)
-        print(f"      horizon {h:2d} h trained", end="\r")
+        blended = fit_predict_blended(
+            ci, h, train_end, prediction_index=ci.index[pos:]
+        )
+        if blended is None:
+            raise ImportError(
+                "Forecast scheduling requires LightGBM or scikit-learn"
+            )
+        _, forecast, baseline_name, model_weight = blended
+        positions = ci.index.get_indexer(forecast.index)
+        P[positions, j] = forecast.to_numpy()
+        print(
+            f"      horizon {h:2d} h {baseline_name} "
+            f"(model weight {model_weight:.1f})",
+            end="\r",
+        )
     print(" " * 40, end="\r")
 
     hs = np.arange(1, MAX_H + 1)
@@ -56,7 +52,7 @@ def build_forecasts(ci, train_end, pos):
     for t in range(pos, n):
         if not np.isnan(P[t]).any():
             F[t] = np.maximum(np.interp(hs, HORIZON_GRID, P[t]), 1.0)
-    return F, name
+    return F, "validation_tuned_blend"
 
 def schedule_with_forecast(jobs, ci, capacity_kw, F):
     n = len(ci)

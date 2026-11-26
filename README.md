@@ -17,7 +17,7 @@ This project studies carbon-aware workload scheduling on two very different grid
 | Data | Builds an hourly India generation-mix file, downloads UK data, cleans both, derives India carbon intensity from the generation mix | `src/data/` |
 | Gap fixing | Trims both series to the same window, replaces bad readings, interpolates missing hours | `src/data/fix_gaps.py` |
 | Simulation | Schedules the same job trace on both grids with several policies and compares emissions with a baseline | `src/simulation/simulator.py`, `src/scheduling/` |
-| Forecasting | Compares simple baselines with gradient boosting (LightGBM) at 1, 6 and 24 hours ahead | `src/forecasting/` |
+| Forecasting | Compares baselines, a validation-tuned LightGBM blend, and an LSTM-XGBoost ensemble at 1, 6 and 24 hours ahead | `src/forecasting/` |
 | Forecast-informed scheduling | Uses the ML forecast inside the scheduler | `src/simulation/forecast_scheduling.py` |
 | Figures and tables | Produces the figures and tables for the report | `src/analysis/make_figures.py` |
 
@@ -27,7 +27,7 @@ All policies see the same jobs and the same cluster capacity. Only flexible jobs
 
 - **Baseline**: start every job as soon as it arrives (first come, first served).
 - **Threshold rule**: start when the current carbon intensity is in the cleanest 30% of the previous 168 hours (uses only past data).
-- **Forecast-based**: start in the window hour with the lowest forecast carbon intensity over the job's run time. Forecasts: `seasonal24` (same hour yesterday), `seasonal168` (same hour last week), `persistence` (no skill, used as a sanity check), `oracle` (perfect knowledge, upper bound), and LightGBM.
+- **Forecast-based**: start in the window hour with the lowest forecast carbon intensity over the job's run time. The scheduler uses the rolling-validation-selected boosted-model blend; the paper-style LSTM-XGBoost ensemble is evaluated separately as a model comparison.
 - **Reinforcement learning** (optional extension): a tabular Q-learning scheduler in `src/scheduling/rl_scheduler.py`.
 
 Emissions are always computed with the true carbon intensity, never with the forecast.
@@ -130,6 +130,9 @@ Optional: `python -m src.scheduling.rl_scheduler` (Q-learning) and `src/data/fet
 - India carbon intensity is estimated from the generation mix with fixed emission factors.
 - Missing hours were filled by interpolation, and readings close to 0 gCO2/kWh were treated as bad values.
 - Forecasts use only past carbon intensity; no weather or wind forecast is used.
+- The boosted-model forecast blend is selected using two rolling 90-day validation windows inside the training period. The final test period is not used to select the model or blend weights.
+- The paper-aligned forecast uses a 168-hour LSTM lookback, quantile loss and XGBoost, with ensemble weights derived from rolling-validation MAPE. Available generation mix and demand features are included where present.
+- This is an adaptation, not an exact reproduction of the attached paper: the paper uses GB/FR/DE data from 2024 plus price and temperature inputs, while this project has India/UK data from 2021–2023 and no temperature or market-price series.
 - A few jobs may start after their deadline when the cluster is full. These are reported as `violations`.
 - Only two grids are compared, so conclusions about variability are descriptive rather than statistical.
 

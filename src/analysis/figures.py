@@ -18,18 +18,21 @@ POLICY_LABELS = {
     "forecast_seasonal168": "Seasonal-168h guess",
     "forecast_persistence": "Persistence",
     "forecast_oracle": "Oracle (perfect)",
+    "forecast_validation_tuned_blend": "Validation-tuned blend",
+    "forecast_paper_ensemble": "Paper LSTM+XGBoost",
 }
 POLICY_ORDER = ["Threshold rule", "Seasonal-24h guess", "Seasonal-168h guess",
-                "ML forecast", "Oracle (perfect)"]
+                "Validation-tuned blend", "Paper LSTM+XGBoost", "Oracle (perfect)"]
 
 MODEL_ORDER = ["Persistence", "Seasonal naive 24h", "Seasonal naive 168h",
-               "Moving average 24h", "ML forecast"]
+               "Moving average 24h", "Validation-tuned blend", "XGBoost", "LSTM",
+               "Paper LSTM+XGBoost"]
 
 
 def policy_label(p):
     if p in POLICY_LABELS:
         return POLICY_LABELS[p]
-    if "gbm" in p or "lightgbm" in p:
+    if "gbm" in p or "lightgbm" in p or "blend" in p:
         return "ML forecast"
     return p
 
@@ -37,7 +40,9 @@ def policy_label(p):
 def model_label(m):
     names = {"persistence": "Persistence", "seasonal_naive_24h": "Seasonal naive 24h",
              "seasonal_naive_168h": "Seasonal naive 168h",
-             "moving_average_24h": "Moving average 24h", "lstm": "LSTM"}
+             "moving_average_24h": "Moving average 24h", "lstm": "LSTM",
+             "xgboost": "XGBoost", "paper_ensemble": "Paper LSTM+XGBoost",
+             "validation_tuned_blend": "Validation-tuned blend"}
     if m in names:
         return names[m]
     if "gbm" in m:
@@ -171,7 +176,7 @@ def fig_savings_vs_flex(sim):
 def fig_forecast_mae(fm):
     d = fm.copy()
     d["model_label"] = d.model.map(model_label)
-    order = [m for m in MODEL_ORDER + ["LSTM"] if m in set(d.model_label)]
+    order = [m for m in MODEL_ORDER if m in set(d.model_label)]
     g = sns.catplot(data=d, kind="bar", x="horizon_h", y="MAE", hue="model_label",
                     hue_order=order, col="region",
                     col_order=[r for r in REGIONS if r in set(d.region)],
@@ -235,6 +240,7 @@ def table_forecast_scheduling(fs):
     t = d.pivot_table(index="policy", columns=["region", "slack_hours"], values="savings_pct").round(2)
     t.columns = [f"{r}, {s} h slack" for r, s in t.columns]
     order = [p for p in ["Baseline (run now)", "Threshold rule", "Seasonal-24h guess",
+                         "Validation-tuned blend", "Paper LSTM+XGBoost",
                          "ML forecast", "Oracle (perfect)"] if p in t.index]
     _save_table(t.loc[order], "table4_forecast_scheduling.csv")
 
