@@ -1,0 +1,11 @@
+region,policy,savings_pct,emissions_kg,mean_delay_h,violations,n_jobs
+India,baseline,0.0,389093.6,0.0,0,8630
+India,threshold,2.65,378780.8,3.51,0,8630
+India,forecast_seasonal24,3.936,373778.3,7.32,2,8630
+India,forecast_oracle,4.137,372995.8,7.88,3,8630
+India,rl_q_learning,2.922,377725.2,11.28,0,8630
+UK,baseline,0.0,95362.8,0.0,0,8630
+UK,threshold,5.129,90471.9,6.77,2,8630
+UK,forecast_seasonal24,5.747,89882.5,6.47,1,8630
+UK,forecast_oracle,14.021,81992.3,7.03,3,8630
+UK,rl_q_learning,4.233,91326.4,10.93,0,8630

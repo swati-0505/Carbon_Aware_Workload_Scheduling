@@ -20,9 +20,11 @@ POLICY_LABELS = {
     "forecast_oracle": "Oracle (perfect)",
     "forecast_validation_tuned_blend": "Validation-tuned blend",
     "forecast_paper_ensemble": "Paper LSTM+XGBoost",
+    "rl_q_learning": "RL Q-learning",
 }
 POLICY_ORDER = ["Threshold rule", "Seasonal-24h guess", "Seasonal-168h guess",
-                "Validation-tuned blend", "Paper LSTM+XGBoost", "Oracle (perfect)"]
+                "Validation-tuned blend", "Paper LSTM+XGBoost", "RL Q-learning",
+                "Oracle (perfect)"]
 
 MODEL_ORDER = ["Persistence", "Seasonal naive 24h", "Seasonal naive 168h",
                "Moving average 24h", "Validation-tuned blend", "XGBoost", "LSTM",
@@ -203,6 +205,25 @@ def fig_forecast_scheduling(fs):
     _save_fig(g.figure, "fig08_forecast_scheduling.png")
 
 
+def fig_rl_scheduling(rl):
+    d = rl.copy()
+    d["policy_label"] = d.policy.map(policy_label)
+    order = [p for p in ["Baseline (run now)", "Threshold rule",
+                         "Seasonal-24h guess", "RL Q-learning",
+                         "Oracle (perfect)"] if p in set(d.policy_label)]
+    fig, ax = plt.subplots(figsize=(8, 4))
+    sns.barplot(data=d, x="policy_label", y="savings_pct", hue="region",
+                order=order, hue_order=[r for r in REGIONS if r in set(d.region)],
+                palette=REGION_COLORS, errorbar=None, ax=ax)
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.1f", padding=2, fontsize=8)
+    ax.set(xlabel="", ylabel="Emission saving vs baseline (%)",
+           title="Q-learning scheduler (60% flexible jobs, 24 h slack)")
+    plt.setp(ax.get_xticklabels(), rotation=15, ha="right")
+    ax.legend(title="")
+    _save_fig(fig, "fig09_rl_scheduler.png")
+
+
 
 
 
@@ -244,6 +265,24 @@ def table_forecast_scheduling(fs):
                          "ML forecast", "Oracle (perfect)"] if p in t.index]
     _save_table(t.loc[order], "table4_forecast_scheduling.csv")
 
+
+def table_rl_scheduling(rl):
+    d = rl.copy()
+    d["policy_label"] = d.policy.map(policy_label)
+    metric_labels = {
+        "savings_pct": "saving (%)",
+        "mean_delay_h": "mean delay (h)",
+        "violations": "violations",
+    }
+    t = d.pivot_table(index="policy_label", columns="region",
+                      values=list(metric_labels))
+    t.columns = [f"{region}: {metric_labels[metric]}"
+                 for metric, region in t.columns]
+    order = [p for p in ["Baseline (run now)", "Threshold rule",
+                         "Seasonal-24h guess", "RL Q-learning",
+                         "Oracle (perfect)"] if p in t.index]
+    _save_table(t.loc[order].round(2), "table5_rl_scheduler.csv")
+
     
 def run(regions=None):
     sns.set_theme(style="whitegrid", context="paper", font_scale=1.1)
@@ -278,6 +317,11 @@ def run(regions=None):
     if fs is not None:
         fig_forecast_scheduling(fs)
         table_forecast_scheduling(fs)
+
+    rl = _read_csv(os.path.join(RESULTS_DIR, "rl_results.csv"))
+    if rl is not None:
+        fig_rl_scheduling(rl)
+        table_rl_scheduling(rl)
     print("\nDone.")
 
 

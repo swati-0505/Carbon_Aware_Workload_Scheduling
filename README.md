@@ -19,7 +19,9 @@ This project studies carbon-aware workload scheduling on two very different grid
 | Simulation | Schedules the same job trace on both grids with several policies and compares emissions with a baseline | `src/simulation/simulator.py`, `src/scheduling/` |
 | Forecasting | Compares baselines, a validation-tuned LightGBM blend, and an LSTM-XGBoost ensemble at 1, 6 and 24 hours ahead | `src/forecasting/` |
 | Forecast-informed scheduling | Uses the ML forecast inside the scheduler | `src/simulation/forecast_scheduling.py` |
-| Figures and tables | Produces the figures and tables for the report | `src/analysis/make_figures.py` |
+| Reinforcement-learning scheduling | Trains and evaluates a tabular Q-learning scheduler against baseline policies | `src/scheduling/rl_scheduler.py` |
+| Figures and tables | Produces the figures and tables for the report | `src/analysis/figures.py` |
+| Results dashboard | Interactive Streamlit dashboard for forecasts and scheduling outcomes | `app.py` |
 
 ### Scheduling policies
 
@@ -28,7 +30,7 @@ All policies see the same jobs and the same cluster capacity. Only flexible jobs
 - **Baseline**: start every job as soon as it arrives (first come, first served).
 - **Threshold rule**: start when the current carbon intensity is in the cleanest 30% of the previous 168 hours (uses only past data).
 - **Forecast-based**: start in the window hour with the lowest forecast carbon intensity over the job's run time. The scheduler uses the rolling-validation-selected boosted-model blend; the paper-style LSTM-XGBoost ensemble is evaluated separately as a model comparison.
-- **Reinforcement learning** (optional extension): a tabular Q-learning scheduler in `src/scheduling/rl_scheduler.py`.
+- **Reinforcement learning**: a tabular Q-learning scheduler, trained on data through 2022 and evaluated on the held-out period. It is included as a benchmark, not an ML-forecast policy.
 
 Emissions are always computed with the true carbon intensity, never with the forecast.
 
@@ -86,11 +88,17 @@ python -m src.forecasting.evaluate_forecast --no-lstm
 # 7. Scheduling with the ML forecast
 python -m src.simulation.forecast_scheduling
 
-# 8. Figures and tables
-python -m src.analysis.make_figures
+# 8. Q-learning scheduler
+python -m src.scheduling.rl_scheduler --episodes 60000
+
+# 9. Figures and tables (includes RL results when rl_results.csv exists)
+python -m src.analysis.figures
+
+# 10. Interactive results dashboard
+python -m streamlit run app.py
 ```
 
-Optional: `python -m src.scheduling.rl_scheduler` (Q-learning) and `src/data/fetch_electricitymaps.py` (needs an API token, not used in the main study).
+Optional: `src/data/fetch_electricitymaps.py` (needs an API token, not used in the main study).
 
 ## Project structure
 
@@ -108,7 +116,7 @@ Optional: `python -m src.scheduling.rl_scheduler` (Q-learning) and `src/data/fet
 │   ├── forecasting/   features, baselines, evaluate_forecast, lstm_model
 │   ├── scheduling/    job_generator, baseline_scheduler, rule_based_scheduler, rl_env, rl_scheduler
 │   ├── simulation/    simulator, forecast_scheduling
-│   ├── analysis/      make_figures
+│   ├── analysis/      figures
 │   └── utils/         config, metrics
 ├── main.py            entry point (python main.py clean | simulate)
 └── requirements.txt
@@ -122,7 +130,11 @@ Optional: `python -m src.scheduling.rl_scheduler` (Q-learning) and `src/data/fet
 | `results/simulation_results.csv` | Savings, delay and deadline violations for every region, scenario and policy |
 | `results/forecast_metrics.csv` | MAE, RMSE and MAPE of each forecaster and horizon |
 | `results/forecast_scheduling_results.csv` | Scheduling results with the ML forecast |
+| `results/rl_results.csv` | Q-learning and comparison-policy results on the held-out period |
+| `results/figures/fig09_rl_scheduler.png` | Emission savings for Q-learning and comparison policies |
+| `results/tables/table5_rl_scheduler.csv` | Savings, mean delay and violations for Q-learning and comparison policies |
 | `results/figures/`, `results/tables/` | Figures and tables for the report |
+| `app.py` | Interactive results dashboard (launch with `python -m streamlit run app.py`) |
 
 ## Limitations
 

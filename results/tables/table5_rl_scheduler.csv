@@ -1,0 +1,6 @@
+policy_label,India: mean delay (h),UK: mean delay (h),India: saving (%),UK: saving (%),India: violations,UK: violations
+Baseline (run now),0.0,0.0,0.0,0.0,0.0,0.0
+Threshold rule,3.51,6.77,2.65,5.13,0.0,2.0
+Seasonal-24h guess,7.32,6.47,3.94,5.75,2.0,1.0
+RL Q-learning,11.28,10.93,2.92,4.23,0.0,0.0
+Oracle (perfect),7.88,7.03,4.14,14.02,3.0,3.0
