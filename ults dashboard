@@ -1,0 +1,1348 @@
+.streamlit/config.toml:1: trailing whitespace.
+[32m+[m[32m[theme][m[41m[m
+.streamlit/config.toml:2: trailing whitespace.
+[32m+[m[32mbase = "dark"[m[41m[m
+.streamlit/config.toml:3: trailing whitespace.
+[32m+[m[32mprimaryColor = "#2DD4BF"[m[41m[m
+.streamlit/config.toml:4: trailing whitespace.
+[32m+[m[32mbackgroundColor = "#0B1220"[m[41m[m
+.streamlit/config.toml:5: trailing whitespace.
+[32m+[m[32msecondaryBackgroundColor = "#131C2E"[m[41m[m
+.streamlit/config.toml:6: trailing whitespace.
+[32m+[m[32mtextColor = "#E6EDF7"[m[41m[m
+.streamlit/config.toml:7: trailing whitespace.
+[32m+[m[32mfont = "sans serif"[m[41m[m
+.streamlit/config.toml:8: trailing whitespace.
+[32m+[m[41m[m
+.streamlit/config.toml:9: trailing whitespace.
+[32m+[m[32m[server][m[41m[m
+.streamlit/config.toml:10: trailing whitespace.
+[32m+[m[32mheadless = true[m[41m[m
+.streamlit/config.toml:11: trailing whitespace.
+[32m+[m[41m[m
+.streamlit/config.toml:12: trailing whitespace.
+[32m+[m[32m[browser][m[41m[m
+.streamlit/config.toml:13: trailing whitespace.
+[32m+[m[32mgatherUsageStats = false[m[41m[m
+README.md:22: trailing whitespace.
+[32m+[m[32m| Reinforcement-learning scheduling | Trains and evaluates a tabular Q-learning scheduler against baseline policies | `src/scheduling/rl_scheduler.py` |[m[41m[m
+README.md:23: trailing whitespace.
+[32m+[m[32m| Figures and tables | Produces the figures and tables for the report | `src/analysis/figures.py` |[m[41m[m
+README.md:24: trailing whitespace.
+[32m+[m[32m| Results dashboard | Interactive Streamlit dashboard for forecasts and scheduling outcomes | `app.py` |[m[41m[m
+README.md:33: trailing whitespace.
+[32m+[m[32m- **Reinforcement learning**: a tabular Q-learning scheduler, trained on data through 2022 and evaluated on the held-out period. It is included as a benchmark, not an ML-forecast policy.[m[41m[m
+README.md:91: trailing whitespace.
+[32m+[m[32m# 8. Q-learning scheduler[m[41m[m
+README.md:92: trailing whitespace.
+[32m+[m[32mpython -m src.scheduling.rl_scheduler --episodes 60000[m[41m[m
+README.md:93: trailing whitespace.
+[32m+[m[41m[m
+README.md:94: trailing whitespace.
+[32m+[m[32m# 9. Figures and tables (includes RL results when rl_results.csv exists)[m[41m[m
+README.md:95: trailing whitespace.
+[32m+[m[32mpython -m src.analysis.figures[m[41m[m
+README.md:96: trailing whitespace.
+[32m+[m[41m[m
+README.md:97: trailing whitespace.
+[32m+[m[32m# 10. Interactive results dashboard[m[41m[m
+README.md:98: trailing whitespace.
+[32m+[m[32mpython -m streamlit run app.py[m[41m[m
+README.md:101: trailing whitespace.
+[32m+[m[32mOptional: `src/data/fetch_electricitymaps.py` (needs an API token, not used in the main study).[m[41m[m
+README.md:119: trailing whitespace.
+[32m+[m[32m│   ├── analysis/      figures[m[41m[m
+README.md:133: trailing whitespace.
+[32m+[m[32m| `results/rl_results.csv` | Q-learning and comparison-policy results on the held-out period |[m[41m[m
+README.md:134: trailing whitespace.
+[32m+[m[32m| `results/figures/fig09_rl_scheduler.png` | Emission savings for Q-learning and comparison policies |[m[41m[m
+README.md:135: trailing whitespace.
+[32m+[m[32m| `results/tables/table5_rl_scheduler.csv` | Savings, mean delay and violations for Q-learning and comparison policies |[m[41m[m
+README.md:137: trailing whitespace.
+[32m+[m[32m| `app.py` | Interactive results dashboard (launch with `python -m streamlit run app.py`) |[m[41m[m
+app.py:1: trailing whitespace.
+[32m+[m[32mfrom pathlib import Path[m[41m[m
+app.py:2: trailing whitespace.
+[32m+[m[41m[m
+app.py:3: trailing whitespace.
+[32m+[m[32mimport numpy as np[m[41m[m
+app.py:4: trailing whitespace.
+[32m+[m[32mimport pandas as pd[m[41m[m
+app.py:5: trailing whitespace.
+[32m+[m[32mimport plotly.express as px[m[41m[m
+app.py:6: trailing whitespace.
+[32m+[m[32mimport streamlit as st[m[41m[m
+app.py:7: trailing whitespace.
+[32m+[m[41m[m
+app.py:8: trailing whitespace.
+[32m+[m[41m[m
+app.py:9: trailing whitespace.
+[32m+[m[32mROOT = Path(__file__).resolve().parent[m[41m[m
+app.py:10: trailing whitespace.
+[32m+[m[32mRESULTS = ROOT / "results"[m[41m[m
+app.py:11: trailing whitespace.
+[32m+[m[41m[m
+app.py:12: trailing whitespace.
+[32m+[m[32mDATASETS = {[m[41m[m
+app.py:13: trailing whitespace.
+[32m+[m[32m    "Scheduling simulation": "simulation_results.csv",[m[41m[m
+app.py:14: trailing whitespace.
+[32m+[m[32m    "Forecast-informed scheduling": "forecast_scheduling_results.csv",[m[41m[m
+app.py:15: trailing whitespace.
+[32m+[m[32m    "Forecast accuracy": "forecast_metrics.csv",[m[41m[m
+app.py:16: trailing whitespace.
+[32m+[m[32m    "Q-learning scheduler": "rl_results.csv",[m[41m[m
+app.py:17: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+app.py:18: trailing whitespace.
+[32m+[m[41m[m
+app.py:19: trailing whitespace.
+[32m+[m[32mPOLICY_LABELS = {[m[41m[m
+app.py:20: trailing whitespace.
+[32m+[m[32m    "baseline": "Run immediately",[m[41m[m
+app.py:21: trailing whitespace.
+[32m+[m[32m    "threshold": "Threshold rule",[m[41m[m
+app.py:22: trailing whitespace.
+[32m+[m[32m    "forecast_seasonal24": "Previous-day forecast",[m[41m[m
+app.py:23: trailing whitespace.
+[32m+[m[32m    "forecast_seasonal168": "Previous-week forecast",[m[41m[m
+app.py:24: trailing whitespace.
+[32m+[m[32m    "forecast_persistence": "Persistence forecast",[m[41m[m
+app.py:25: trailing whitespace.
+[32m+[m[32m    "forecast_oracle": "Perfect-foresight upper bound",[m[41m[m
+app.py:26: trailing whitespace.
+[32m+[m[32m    "forecast_validation_tuned_blend": "Validation-tuned blend",[m[41m[m
+app.py:27: trailing whitespace.
+[32m+[m[32m    "rl_q_learning": "Q-learning",[m[41m[m
+app.py:28: trailing whitespace.
+[32m+[m[32m    "persistence": "Persistence",[m[41m[m
+app.py:29: trailing whitespace.
+[32m+[m[32m    "seasonal_naive_24h": "Seasonal naive (24h)",[m[41m[m
+app.py:30: trailing whitespace.
+[32m+[m[32m    "seasonal_naive_168h": "Seasonal naive (168h)",[m[41m[m
+app.py:31: trailing whitespace.
+[32m+[m[32m    "moving_average_24h": "Moving average (24h)",[m[41m[m
+app.py:32: trailing whitespace.
+[32m+[m[32m    "validation_tuned_blend": "Validation-tuned blend",[m[41m[m
+app.py:33: trailing whitespace.
+[32m+[m[32m    "xgboost": "XGBoost",[m[41m[m
+app.py:34: trailing whitespace.
+[32m+[m[32m    "lstm": "LSTM",[m[41m[m
+app.py:35: trailing whitespace.
+[32m+[m[32m    "paper_ensemble": "Paper-style LSTM + XGBoost",[m[41m[m
+app.py:36: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+app.py:37: trailing whitespace.
+[32m+[m[41m[m
+app.py:38: trailing whitespace.
+[32m+[m[32mPOLICY_COLORS = {[m[41m[m
+app.py:39: trailing whitespace.
+[32m+[m[32m    "Run immediately": "#64748B",[m[41m[m
+app.py:40: trailing whitespace.
+[32m+[m[32m    "Threshold rule": "#A78BFA",[m[41m[m
+app.py:41: trailing whitespace.
+[32m+[m[32m    "Previous-day forecast": "#60A5FA",[m[41m[m
+app.py:42: trailing whitespace.
+[32m+[m[32m    "Previous-week forecast": "#818CF8",[m[41m[m
+app.py:43: trailing whitespace.
+[32m+[m[32m    "Persistence forecast": "#94A3B8",[m[41m[m
+app.py:44: trailing whitespace.
+[32m+[m[32m    "Validation-tuned blend": "#2DD4BF",[m[41m[m
+app.py:45: trailing whitespace.
+[32m+[m[32m    "Q-learning": "#FBBF24",[m[41m[m
+app.py:46: trailing whitespace.
+[32m+[m[32m    "Perfect-foresight upper bound": "#F472B6",[m[41m[m
+app.py:47: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+app.py:48: trailing whitespace.
+[32m+[m[41m[m
+app.py:49: trailing whitespace.
+[32m+[m[32mst.set_page_config([m[41m[m
+app.py:50: trailing whitespace.
+[32m+[m[32m    page_title="Carbon-Aware Scheduling",[m[41m[m
+app.py:51: trailing whitespace.
+[32m+[m[32m    page_icon="🌱",[m[41m[m
+app.py:52: trailing whitespace.
+[32m+[m[32m    layout="wide",[m[41m[m
+app.py:53: trailing whitespace.
+[32m+[m[32m    initial_sidebar_state="expanded",[m[41m[m
+app.py:54: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:55: trailing whitespace.
+[32m+[m[41m[m
+app.py:56: trailing whitespace.
+[32m+[m[32mst.markdown([m[41m[m
+app.py:57: trailing whitespace.
+[32m+[m[32m    """[m[41m[m
+app.py:58: trailing whitespace.
+[32m+[m[32m    <style>[m[41m[m
+app.py:59: trailing whitespace.
+[32m+[m[32m    .stApp {[m[41m[m
+app.py:60: trailing whitespace.
+[32m+[m[32m        background:[m[41m[m
+app.py:61: trailing whitespace.
+[32m+[m[32m            radial-gradient(ellipse at 82% 0%, rgba(45, 212, 191, 0.08), transparent 34%),[m[41m[m
+app.py:62: trailing whitespace.
+[32m+[m[32m            #0B1220;[m[41m[m
+app.py:63: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:64: trailing whitespace.
+[32m+[m[32m    .main .block-container {[m[41m[m
+app.py:65: trailing whitespace.
+[32m+[m[32m        max-width: 1480px;[m[41m[m
+app.py:66: trailing whitespace.
+[32m+[m[32m        padding-top: 2.2rem;[m[41m[m
+app.py:67: trailing whitespace.
+[32m+[m[32m        padding-bottom: 3rem;[m[41m[m
+app.py:68: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:69: trailing whitespace.
+[32m+[m[32m    [data-testid="stSidebar"] {[m[41m[m
+app.py:70: trailing whitespace.
+[32m+[m[32m        background: #131C2E;[m[41m[m
+app.py:71: trailing whitespace.
+[32m+[m[32m        border-right: 1px solid rgba(148, 163, 184, 0.12);[m[41m[m
+app.py:72: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:73: trailing whitespace.
+[32m+[m[32m    [data-testid="stMetric"] {[m[41m[m
+app.py:74: trailing whitespace.
+[32m+[m[32m        background: #131C2E;[m[41m[m
+app.py:75: trailing whitespace.
+[32m+[m[32m        border: 1px solid rgba(148, 163, 184, 0.14);[m[41m[m
+app.py:76: trailing whitespace.
+[32m+[m[32m        border-radius: 14px;[m[41m[m
+app.py:77: trailing whitespace.
+[32m+[m[32m        padding: 18px 20px;[m[41m[m
+app.py:78: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:79: trailing whitespace.
+[32m+[m[32m    [data-testid="stMetricLabel"] p {[m[41m[m
+app.py:80: trailing whitespace.
+[32m+[m[32m        color: #A8B5C9;[m[41m[m
+app.py:81: trailing whitespace.
+[32m+[m[32m        font-size: 0.82rem;[m[41m[m
+app.py:82: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:83: trailing whitespace.
+[32m+[m[32m    [data-testid="stMetricValue"] {[m[41m[m
+app.py:84: trailing whitespace.
+[32m+[m[32m        color: #E6EDF7;[m[41m[m
+app.py:85: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:86: trailing whitespace.
+[32m+[m[32m    .eyebrow {[m[41m[m
+app.py:87: trailing whitespace.
+[32m+[m[32m        color: #2DD4BF;[m[41m[m
+app.py:88: trailing whitespace.
+[32m+[m[32m        font-size: 0.78rem;[m[41m[m
+app.py:89: trailing whitespace.
+[32m+[m[32m        font-weight: 700;[m[41m[m
+app.py:90: trailing whitespace.
+[32m+[m[32m        letter-spacing: 0.15em;[m[41m[m
+app.py:91: trailing whitespace.
+[32m+[m[32m        text-transform: uppercase;[m[41m[m
+app.py:92: trailing whitespace.
+[32m+[m[32m        margin-bottom: 0.35rem;[m[41m[m
+app.py:93: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:94: trailing whitespace.
+[32m+[m[32m    .hero-copy {[m[41m[m
+app.py:95: trailing whitespace.
+[32m+[m[32m        color: #A8B5C9;[m[41m[m
+app.py:96: trailing whitespace.
+[32m+[m[32m        max-width: 850px;[m[41m[m
+app.py:97: trailing whitespace.
+[32m+[m[32m        margin-top: -0.5rem;[m[41m[m
+app.py:98: trailing whitespace.
+[32m+[m[32m        margin-bottom: 1.4rem;[m[41m[m
+app.py:99: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:100: trailing whitespace.
+[32m+[m[32m    .section-note {[m[41m[m
+app.py:101: trailing whitespace.
+[32m+[m[32m        color: #A8B5C9;[m[41m[m
+app.py:102: trailing whitespace.
+[32m+[m[32m        font-size: 0.9rem;[m[41m[m
+app.py:103: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:104: trailing whitespace.
+[32m+[m[32m    div[data-testid="stTabs"] button[aria-selected="true"] {[m[41m[m
+app.py:105: trailing whitespace.
+[32m+[m[32m        color: #2DD4BF;[m[41m[m
+app.py:106: trailing whitespace.
+[32m+[m[32m        border-bottom-color: #2DD4BF;[m[41m[m
+app.py:107: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:108: trailing whitespace.
+[32m+[m[32m    </style>[m[41m[m
+app.py:109: trailing whitespace.
+[32m+[m[32m    """,[m[41m[m
+app.py:110: trailing whitespace.
+[32m+[m[32m    unsafe_allow_html=True,[m[41m[m
+app.py:111: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:112: trailing whitespace.
+[32m+[m[41m[m
+app.py:113: trailing whitespace.
+[32m+[m[41m[m
+app.py:114: trailing whitespace.
+[32m+[m[32m@st.cache_data(show_spinner=False)[m[41m[m
+app.py:115: trailing whitespace.
+[32m+[m[32mdef load_result(filename):[m[41m[m
+app.py:116: trailing whitespace.
+[32m+[m[32m    path = RESULTS / filename[m[41m[m
+app.py:117: trailing whitespace.
+[32m+[m[32m    if not path.is_file():[m[41m[m
+app.py:118: trailing whitespace.
+[32m+[m[32m        return None[m[41m[m
+app.py:119: trailing whitespace.
+[32m+[m[32m    try:[m[41m[m
+app.py:120: trailing whitespace.
+[32m+[m[32m        return pd.read_csv(path)[m[41m[m
+app.py:121: trailing whitespace.
+[32m+[m[32m    except (OSError, UnicodeDecodeError, pd.errors.ParserError) as exc:[m[41m[m
+app.py:122: trailing whitespace.
+[32m+[m[32m        st.error(f"Could not read `{path.relative_to(ROOT)}`: {exc}")[m[41m[m
+app.py:123: trailing whitespace.
+[32m+[m[32m        return None[m[41m[m
+app.py:124: trailing whitespace.
+[32m+[m[41m[m
+app.py:125: trailing whitespace.
+[32m+[m[41m[m
+app.py:126: trailing whitespace.
+[32m+[m[32mdef policy_label(policy):[m[41m[m
+app.py:127: trailing whitespace.
+[32m+[m[32m    return POLICY_LABELS.get(policy, str(policy).replace("_", " ").title())[m[41m[m
+app.py:128: trailing whitespace.
+[32m+[m[41m[m
+app.py:129: trailing whitespace.
+[32m+[m[41m[m
+app.py:130: trailing whitespace.
+[32m+[m[32mdef style_figure(fig, height=390):[m[41m[m
+app.py:131: trailing whitespace.
+[32m+[m[32m    fig.update_layout([m[41m[m
+app.py:132: trailing whitespace.
+[32m+[m[32m        template="plotly_dark",[m[41m[m
+app.py:133: trailing whitespace.
+[32m+[m[32m        paper_bgcolor="#0B1220",[m[41m[m
+app.py:134: trailing whitespace.
+[32m+[m[32m        plot_bgcolor="#0B1220",[m[41m[m
+app.py:135: trailing whitespace.
+[32m+[m[32m        font={"color": "#E6EDF7", "family": "sans-serif"},[m[41m[m
+app.py:136: trailing whitespace.
+[32m+[m[32m        height=height,[m[41m[m
+app.py:137: trailing whitespace.
+[32m+[m[32m        margin={"l": 12, "r": 12, "t": 28, "b": 12},[m[41m[m
+app.py:138: trailing whitespace.
+[32m+[m[32m        legend={"bgcolor": "rgba(0,0,0,0)", "orientation": "h", "y": 1.12},[m[41m[m
+app.py:139: trailing whitespace.
+[32m+[m[32m        hoverlabel={"bgcolor": "#131C2E", "font_color": "#E6EDF7"},[m[41m[m
+app.py:140: trailing whitespace.
+[32m+[m[32m    )[m[41m[m
+app.py:141: trailing whitespace.
+[32m+[m[32m    fig.update_xaxes(showgrid=False, linecolor="rgba(148,163,184,0.22)")[m[41m[m
+app.py:142: trailing whitespace.
+[32m+[m[32m    fig.update_yaxes(gridcolor="rgba(148,163,184,0.12)", zerolinecolor="rgba(148,163,184,0.2)")[m[41m[m
+app.py:143: trailing whitespace.
+[32m+[m[32m    return fig[m[41m[m
+app.py:144: trailing whitespace.
+[32m+[m[41m[m
+app.py:145: trailing whitespace.
+[32m+[m[41m[m
+app.py:146: trailing whitespace.
+[32m+[m[32mresults = {label: load_result(filename) for label, filename in DATASETS.items()}[m[41m[m
+app.py:147: trailing whitespace.
+[32m+[m[32mavailable_regions = sorted([m[41m[m
+app.py:148: trailing whitespace.
+[32m+[m[32m    {[m[41m[m
+app.py:149: trailing whitespace.
+[32m+[m[32m        region[m[41m[m
+app.py:150: trailing whitespace.
+[32m+[m[32m        for frame in results.values()[m[41m[m
+app.py:151: trailing whitespace.
+[32m+[m[32m        if frame is not None and "region" in frame[m[41m[m
+app.py:152: trailing whitespace.
+[32m+[m[32m        for region in frame["region"].dropna().astype(str).unique()[m[41m[m
+app.py:153: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+app.py:154: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:155: trailing whitespace.
+[32m+[m[41m[m
+app.py:156: trailing whitespace.
+[32m+[m[32mif not available_regions:[m[41m[m
+app.py:157: trailing whitespace.
+[32m+[m[32m    st.error("No result CSVs with a `region` column were found in the results folder.")[m[41m[m
+app.py:158: trailing whitespace.
+[32m+[m[32m    st.info("Run the project simulations and forecast evaluation, then refresh this page.")[m[41m[m
+app.py:159: trailing whitespace.
+[32m+[m[32m    st.stop()[m[41m[m
+app.py:160: trailing whitespace.
+[32m+[m[41m[m
+app.py:161: trailing whitespace.
+[32m+[m[32msimulation = results["Scheduling simulation"][m[41m[m
+app.py:162: trailing whitespace.
+[32m+[m[32mforecast_scheduling = results["Forecast-informed scheduling"][m[41m[m
+app.py:163: trailing whitespace.
+[32m+[m[32mforecast_metrics = results["Forecast accuracy"][m[41m[m
+app.py:164: trailing whitespace.
+[32m+[m[32mrl_results = results["Q-learning scheduler"][m[41m[m
+app.py:165: trailing whitespace.
+[32m+[m[41m[m
+app.py:166: trailing whitespace.
+[32m+[m[32mst.sidebar.markdown("## Carbon-aware workloads")[m[41m[m
+app.py:167: trailing whitespace.
+[32m+[m[32mst.sidebar.caption("India and UK grid results · local project data")[m[41m[m
+app.py:168: trailing whitespace.
+[32m+[m[32mregion = st.sidebar.selectbox([m[41m[m
+app.py:169: trailing whitespace.
+[32m+[m[32m    "Grid region",[m[41m[m
+app.py:170: trailing whitespace.
+[32m+[m[32m    available_regions,[m[41m[m
+app.py:171: trailing whitespace.
+[32m+[m[32m    index=available_regions.index("India") if "India" in available_regions else 0,[m[41m[m
+app.py:172: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:173: trailing whitespace.
+[32m+[m[41m[m
+app.py:174: trailing whitespace.
+[32m+[m[32mflex_options = ([m[41m[m
+app.py:175: trailing whitespace.
+[32m+[m[32m    sorted(simulation["flexible_fraction"].dropna().unique().tolist())[m[41m[m
+app.py:176: trailing whitespace.
+[32m+[m[32m    if simulation is not None and "flexible_fraction" in simulation[m[41m[m
+app.py:177: trailing whitespace.
+[32m+[m[32m    else [0.6][m[41m[m
+app.py:178: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:179: trailing whitespace.
+[32m+[m[32mflex_default = min(range(len(flex_options)), key=lambda i: abs(flex_options[i] - 0.6))[m[41m[m
+app.py:180: trailing whitespace.
+[32m+[m[32mflexible_fraction = st.sidebar.selectbox([m[41m[m
+app.py:181: trailing whitespace.
+[32m+[m[32m    "Flexible workloads",[m[41m[m
+app.py:182: trailing whitespace.
+[32m+[m[32m    flex_options,[m[41m[m
+app.py:183: trailing whitespace.
+[32m+[m[32m    index=flex_default,[m[41m[m
+app.py:184: trailing whitespace.
+[32m+[m[32m    format_func=lambda value: f"{value:.0%}",[m[41m[m
+app.py:185: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:186: trailing whitespace.
+[32m+[m[41m[m
+app.py:187: trailing whitespace.
+[32m+[m[32mslack_options = set()[m[41m[m
+app.py:188: trailing whitespace.
+[32m+[m[32mfor frame in (simulation, forecast_scheduling):[m[41m[m
+app.py:189: trailing whitespace.
+[32m+[m[32m    if frame is not None and "slack_hours" in frame:[m[41m[m
+app.py:190: trailing whitespace.
+[32m+[m[32m        slack_options.update(frame["slack_hours"].dropna().astype(int).tolist())[m[41m[m
+app.py:191: trailing whitespace.
+[32m+[m[32mslack_options = sorted(slack_options) or [24][m[41m[m
+app.py:192: trailing whitespace.
+[32m+[m[32mslack_default = min(range(len(slack_options)), key=lambda i: abs(slack_options[i] - 24))[m[41m[m
+app.py:193: trailing whitespace.
+[32m+[m[32mslack_hours = st.sidebar.selectbox([m[41m[m
+app.py:194: trailing whitespace.
+[32m+[m[32m    "Maximum scheduling delay",[m[41m[m
+app.py:195: trailing whitespace.
+[32m+[m[32m    slack_options,[m[41m[m
+app.py:196: trailing whitespace.
+[32m+[m[32m    index=slack_default,[m[41m[m
+app.py:197: trailing whitespace.
+[32m+[m[32m    format_func=lambda value: f"{value} hours",[m[41m[m
+app.py:198: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:199: trailing whitespace.
+[32m+[m[32mst.sidebar.divider()[m[41m[m
+app.py:200: trailing whitespace.
+[32m+[m[32mst.sidebar.caption("Dashboard reads the generated CSV results; it does not retrain models.")[m[41m[m
+app.py:201: trailing whitespace.
+[32m+[m[41m[m
+app.py:202: trailing whitespace.
+[32m+[m[41m[m
+app.py:203: trailing whitespace.
+[32m+[m[32mdef scenario_results(selected_region, flexible, slack):[m[41m[m
+app.py:204: trailing whitespace.
+[32m+[m[32m    parts = [][m[41m[m
+app.py:205: trailing whitespace.
+[32m+[m[32m    preferred_forecast_results = pd.DataFrame()[m[41m[m
+app.py:206: trailing whitespace.
+[32m+[m[32m    if forecast_scheduling is not None and np.isclose(flexible, 0.6):[m[41m[m
+app.py:207: trailing whitespace.
+[32m+[m[32m        preferred_forecast_results = forecast_scheduling[[m[41m[m
+app.py:208: trailing whitespace.
+[32m+[m[32m            (forecast_scheduling["region"] == selected_region)[m[41m[m
+app.py:209: trailing whitespace.
+[32m+[m[32m            & (forecast_scheduling["slack_hours"] == slack)[m[41m[m
+app.py:210: trailing whitespace.
+[32m+[m[32m        ].copy()[m[41m[m
+app.py:211: trailing whitespace.
+[32m+[m[41m[m
+app.py:212: trailing whitespace.
+[32m+[m[32m    if not preferred_forecast_results.empty:[m[41m[m
+app.py:213: trailing whitespace.
+[32m+[m[32m        parts.append(preferred_forecast_results)[m[41m[m
+app.py:214: trailing whitespace.
+[32m+[m[32m    elif simulation is not None:[m[41m[m
+app.py:215: trailing whitespace.
+[32m+[m[32m        base = simulation[[m[41m[m
+app.py:216: trailing whitespace.
+[32m+[m[32m            (simulation["region"] == selected_region)[m[41m[m
+app.py:217: trailing whitespace.
+[32m+[m[32m            & np.isclose(simulation["flexible_fraction"], flexible)[m[41m[m
+app.py:218: trailing whitespace.
+[32m+[m[32m            & (simulation["slack_hours"] == slack)[m[41m[m
+app.py:219: trailing whitespace.
+[32m+[m[32m        ].copy()[m[41m[m
+app.py:220: trailing whitespace.
+[32m+[m[32m        if not base.empty:[m[41m[m
+app.py:221: trailing whitespace.
+[32m+[m[32m            parts.append(base)[m[41m[m
+app.py:222: trailing whitespace.
+[32m+[m[41m[m
+app.py:223: trailing whitespace.
+[32m+[m[32m    if ([m[41m[m
+app.py:224: trailing whitespace.
+[32m+[m[32m        rl_results is not None[m[41m[m
+app.py:225: trailing whitespace.
+[32m+[m[32m        and np.isclose(flexible, 0.6)[m[41m[m
+app.py:226: trailing whitespace.
+[32m+[m[32m        and slack == 24[m[41m[m
+app.py:227: trailing whitespace.
+[32m+[m[32m    ):[m[41m[m
+app.py:228: trailing whitespace.
+[32m+[m[32m        learned = rl_results[[m[41m[m
+app.py:229: trailing whitespace.
+[32m+[m[32m            (rl_results["region"] == selected_region)[m[41m[m
+app.py:230: trailing whitespace.
+[32m+[m[32m            & (rl_results["policy"] == "rl_q_learning")[m[41m[m
+app.py:231: trailing whitespace.
+[32m+[m[32m        ].copy()[m[41m[m
+app.py:232: trailing whitespace.
+[32m+[m[32m        if not learned.empty:[m[41m[m
+app.py:233: trailing whitespace.
+[32m+[m[32m            learned["flexible_fraction"] = flexible[m[41m[m
+app.py:234: trailing whitespace.
+[32m+[m[32m            learned["slack_hours"] = slack[m[41m[m
+app.py:235: trailing whitespace.
+[32m+[m[32m            parts.append(learned)[m[41m[m
+app.py:236: trailing whitespace.
+[32m+[m[41m[m
+app.py:237: trailing whitespace.
+[32m+[m[32m    if not parts:[m[41m[m
+app.py:238: trailing whitespace.
+[32m+[m[32m        return pd.DataFrame()[m[41m[m
+app.py:239: trailing whitespace.
+[32m+[m[32m    combined = pd.concat(parts, ignore_index=True, sort=False)[m[41m[m
+app.py:240: trailing whitespace.
+[32m+[m[32m    combined["policy_label"] = combined["policy"].map(policy_label)[m[41m[m
+app.py:241: trailing whitespace.
+[32m+[m[32m    return combined.drop_duplicates(subset=["region", "policy"], keep="last")[m[41m[m
+app.py:242: trailing whitespace.
+[32m+[m[41m[m
+app.py:243: trailing whitespace.
+[32m+[m[41m[m
+app.py:244: trailing whitespace.
+[32m+[m[32mdef format_policy_chart(frame, x="policy_label", y="savings_pct", height=370):[m[41m[m
+app.py:245: trailing whitespace.
+[32m+[m[32m    fig = px.bar([m[41m[m
+app.py:246: trailing whitespace.
+[32m+[m[32m        frame,[m[41m[m
+app.py:247: trailing whitespace.
+[32m+[m[32m        x=x,[m[41m[m
+app.py:248: trailing whitespace.
+[32m+[m[32m        y=y,[m[41m[m
+app.py:249: trailing whitespace.
+[32m+[m[32m        color="policy_label",[m[41m[m
+app.py:250: trailing whitespace.
+[32m+[m[32m        color_discrete_map=POLICY_COLORS,[m[41m[m
+app.py:251: trailing whitespace.
+[32m+[m[32m        labels={[m[41m[m
+app.py:252: trailing whitespace.
+[32m+[m[32m            "policy_label": "Scheduling policy",[m[41m[m
+app.py:253: trailing whitespace.
+[32m+[m[32m            "savings_pct": "Emission savings (%)",[m[41m[m
+app.py:254: trailing whitespace.
+[32m+[m[32m            "slack_hours": "Maximum delay (hours)",[m[41m[m
+app.py:255: trailing whitespace.
+[32m+[m[32m            "MAE": "MAE (gCO₂/kWh)",[m[41m[m
+app.py:256: trailing whitespace.
+[32m+[m[32m        },[m[41m[m
+app.py:257: trailing whitespace.
+[32m+[m[32m        text_auto=".1f",[m[41m[m
+app.py:258: trailing whitespace.
+[32m+[m[32m    )[m[41m[m
+app.py:259: trailing whitespace.
+[32m+[m[32m    fig.update_traces(textposition="outside", cliponaxis=False)[m[41m[m
+app.py:260: trailing whitespace.
+[32m+[m[32m    return style_figure(fig, height)[m[41m[m
+app.py:261: trailing whitespace.
+[32m+[m[41m[m
+app.py:262: trailing whitespace.
+[32m+[m[41m[m
+app.py:263: trailing whitespace.
+[32m+[m[32mscenario = scenario_results(region, flexible_fraction, slack_hours)[m[41m[m
+app.py:264: trailing whitespace.
+[32m+[m[32mbaseline_rows = scenario[scenario["policy"] == "baseline"] if not scenario.empty else pd.DataFrame()[m[41m[m
+app.py:265: trailing whitespace.
+[32m+[m[32mactionable = ([m[41m[m
+app.py:266: trailing whitespace.
+[32m+[m[32m    scenario[~scenario["policy"].isin(["baseline", "forecast_oracle"])][m[41m[m
+app.py:267: trailing whitespace.
+[32m+[m[32m    if not scenario.empty[m[41m[m
+app.py:268: trailing whitespace.
+[32m+[m[32m    else pd.DataFrame()[m[41m[m
+app.py:269: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:270: trailing whitespace.
+[32m+[m[32mbest_policy = ([m[41m[m
+app.py:271: trailing whitespace.
+[32m+[m[32m    actionable.sort_values("savings_pct", ascending=False).iloc[0][m[41m[m
+app.py:272: trailing whitespace.
+[32m+[m[32m    if not actionable.empty[m[41m[m
+app.py:273: trailing whitespace.
+[32m+[m[32m    else None[m[41m[m
+app.py:274: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:275: trailing whitespace.
+[32m+[m[41m[m
+app.py:276: trailing whitespace.
+[32m+[m[32mst.markdown('<div class="eyebrow">Carbon-aware workload scheduling</div>', unsafe_allow_html=True)[m[41m[m
+app.py:277: trailing whitespace.
+[32m+[m[32mst.title("Grid intelligence dashboard")[m[41m[m
+app.py:278: trailing whitespace.
+[32m+[m[32mst.markdown([m[41m[m
+app.py:279: trailing whitespace.
+[32m+[m[32m    '<div class="hero-copy">Explore forecast accuracy, carbon savings and scheduling trade-offs '[m[41m[m
+app.py:280: trailing whitespace.
+[32m+[m[32m    "across the India and UK electricity grids. Results use the project's generated evaluation "[m[41m[m
+app.py:281: trailing whitespace.
+[32m+[m[32m    "outputs.</div>",[m[41m[m
+app.py:282: trailing whitespace.
+[32m+[m[32m    unsafe_allow_html=True,[m[41m[m
+app.py:283: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:284: trailing whitespace.
+[32m+[m[41m[m
+app.py:285: trailing whitespace.
+[32m+[m[32mtab_overview, tab_scheduling, tab_forecasts, tab_rl, tab_data = st.tabs([m[41m[m
+app.py:286: trailing whitespace.
+[32m+[m[32m    ["Overview", "Scheduling", "Forecast accuracy", "Q-learning", "Data"][m[41m[m
+app.py:287: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+app.py:288: trailing whitespace.
+[32m+[m[41m[m
+app.py:289: trailing whitespace.
+[32m+[m[32mwith tab_overview:[m[41m[m
+app.py:290: trailing whitespace.
+[32m+[m[32m    st.subheader(f"{region} grid at a glance")[m[41m[m
+app.py:291: trailing whitespace.
+[32m+[m[32m    st.caption([m[41m[m
+app.py:292: trailing whitespace.
+[32m+[m[32m        f"Scenario: {flexible_fraction:.0%} flexible workloads · "[m[41m[m
+app.py:293: trailing whitespace.
+[32m+[m[32m        f"{slack_hours}-hour maximum delay"[m[41m[m
+app.py:294: trailing whitespace.
+[32m+[m[32m    )[m[41m[m
+app.py:295: trailing whitespace.
+[32m+[m[32m    baseline_emissions = ([m[41m[m
+app.py:296: trailing whitespace.
+[32m+[m[32m        float(baseline_rows.iloc[0]["emissions_kg"])[m[41m[m
+app.py:297: trailing whitespace.
+[32m+[m[32m        if not baseline_rows.empty and "emissions_kg" in baseline_rows[m[41m[m
+app.py:298: trailing whitespace.
+[32m+[m[32m        else None[m[41m[m
+app.py:299: trailing whitespace.
+[32m+[m[32m    )[m[41m[m
+app.py:300: trailing whitespace.
+[32m+[m[32m    avoided_tonnes = None[m[41m[m
+app.py:301: trailing whitespace.
+[32m+[m[32m    if best_policy is not None and baseline_emissions is not None:[m[41m[m
+app.py:302: trailing whitespace.
+[32m+[m[32m        policy_emissions = best_policy.get("emissions_kg")[m[41m[m
+app.py:303: trailing whitespace.
+[32m+[m[32m        if pd.notna(policy_emissions):[m[41m[m
+app.py:304: trailing whitespace.
+[32m+[m[32m            avoided_tonnes = (baseline_emissions - float(policy_emissions)) / 1000[m[41m[m
+app.py:305: trailing whitespace.
+[32m+[m[32m        else:[m[41m[m
+app.py:306: trailing whitespace.
+[32m+[m[32m            avoided_tonnes = baseline_emissions * float(best_policy["savings_pct"]) / 100 / 1000[m[41m[m
+app.py:307: trailing whitespace.
+[32m+[m[41m[m
+app.py:308: trailing whitespace.
+[32m+[m[32m    blend_mae = None[m[41m[m
+app.py:309: trailing whitespace.
+[32m+[m[32m    if forecast_metrics is not None:[m[41m[m
+app.py:310: trailing whitespace.
+[32m+[m[32m        selected = forecast_metrics[[m[41m[m
+app.py:311: trailing whitespace.
+[32m+[m[32m            (forecast_metrics["region"] == region)[m[41m[m
+app.py:312: trailing whitespace.
+[32m+[m[32m            & (forecast_metrics["horizon_h"] == 1)[m[41m[m
+app.py:313: trailing whitespace.
+[32m+[m[32m            & (forecast_metrics["model"] == "validation_tuned_blend")[m[41m[m
+app.py:314: trailing whitespace.
+[32m+[m[32m        ][m[41m[m
+app.py:315: trailing whitespace.
+[32m+[m[32m        if not selected.empty:[m[41m[m
+app.py:316: trailing whitespace.
+[32m+[m[32m            blend_mae = float(selected.iloc[0]["MAE"])[m[41m[m
+app.py:317: trailing whitespace.
+[32m+[m[41m[m
+app.py:318: trailing whitespace.
+[32m+[m[32m    kpi1, kpi2, kpi3, kpi4 = st.columns(4)[m[41m[m
+app.py:319: trailing whitespace.
+[32m+[m[32m    kpi1.metric([m[41m[m
+app.py:320: trailing whitespace.
+[32m+[m[32m        "Baseline emissions",[m[41m[m
+app.py:321: trailing whitespace.
+[32m+[m[32m        f"{baseline_emissions / 1000:,.1f} tCO₂" if baseline_emissions is not None else "—",[m[41m[m
+app.py:322: trailing whitespace.
+[32m+[m[32m    )[m[41m[m
+app.py:323: trailing whitespace.
+[32m+[m[32m    kpi2.metric([m[41m[m
+app.py:324: trailing whitespace.
+[32m+[m[32m        "Best operational saving",[m[41m[m
+app.py:325: trailing whitespace.
+[32m+[m[32m        f"{best_policy['savings_pct']:.2f}%" if best_policy is not None else "—",[m[41m[m
+app.py:326: trailing whitespace.
+[32m+[m[32m        best_policy["policy_label"] if best_policy is not None else "No matching result",[m[41m[m
+app.py:327: trailing whitespace.
+[32m+[m[32m    )[m[41m[m
+app.py:328: trailing whitespace.
+[32m+[m[32m    kpi3.metric([m[41m[m
+app.py:329: trailing whitespace.
+[32m+[m[32m        "Avoided emissions",[m[41m[m
+app.py:330: trailing whitespace.
+[32m+[m[32m        f"{avoided_tonnes:,.2f} tCO₂" if avoided_tonnes is not None else "—",[m[41m[m
+app.py:331: trailing whitespace.
+[32m+[m[32m    )[m[41m[m
+app.py:332: trailing whitespace.
+[32m+[m[32m    kpi4.metric("1-hour blend MAE", f"{blend_mae:.2f} gCO₂/kWh" if blend_mae is not None else "—")[m[41m[m
+app.py:333: trailing whitespace.
+[32m+[m[41m[m
+app.py:334: trailing whitespace.
+[32m+[m[32m    left, right = st.columns([1.45, 1])[m[41m[m
+app.py:335: trailing whitespace.
+[32m+[m[32m    with left:[m[41m[m
+app.py:336: trailing whitespace.
+[32m+[m[32m        st.markdown("#### Policy comparison")[m[41m[m
+app.py:337: trailing whitespace.
+[32m+[m[32m        if scenario.empty:[m[41m[m
+app.py:338: trailing whitespace.
+[32m+[m[32m            st.info("No scheduling result matches this region and scenario.")[m[41m[m
+app.py:339: trailing whitespace.
+[32m+[m[32m        else:[m[41m[m
+app.py:340: trailing whitespace.
+[32m+[m[32m            chart_data = scenario[scenario["policy"] != "forecast_persistence"][m[41m[m
+app.py:341: trailing whitespace.
+[32m+[m[32m            fig = format_policy_chart(chart_data)[m[41m[m
+app.py:342: trailing whitespace.
+[32m+[m[32m            fig.update_layout(yaxis_title="Emission savings vs baseline (%)", xaxis_title="")[m[41m[m
+app.py:343: trailing whitespace.
+[32m+[m[32m            st.plotly_chart(fig, width="stretch")[m[41m[m
+app.py:344: trailing whitespace.
+[32m+[m[32m    with right:[m[41m[m
+app.py:345: trailing whitespace.
+[32m+[m[32m        st.markdown("#### What to notice")[m[41m[m
+app.py:346: trailing whitespace.
+[32m+[m[32m        if best_policy is not None:[m[41m[m
+app.py:347: trailing whitespace.
+[32m+[m[32m            st.markdown([m[41m[m
+app.py:348: trailing whitespace.
+[32m+[m[32m                f"**{best_policy['policy_label']}** currently leads the available "[m[41m[m
+app.py:349: trailing whitespace.
+[32m+[m[32m                f"non-oracle policies for this selection, saving "[m[41m[m
+app.py:350: trailing whitespace.
+[32m+[m[32m                f"**{best_policy['savings_pct']:.2f}%** against run-immediately scheduling."[m[41m[m
+app.py:351: trailing whitespace.
+[32m+[m[32m            )[m[41m[m
+app.py:352: trailing whitespace.
+[32m+[m[32m        st.markdown([m[41m[m
+app.py:353: trailing whitespace.
+[32m+[m[32m            '<div class="section-note">The oracle policy uses perfect future knowledge and is '[m[41m[m
+app.py:354: trailing whitespace.
+[32m+[m[32m            "shown only as an upper-bound reference, not a deployable forecast.</div>",[m[41m[m
+app.py:355: trailing whitespace.
+[32m+[m[32m            unsafe_allow_html=True,[m[41m[m
+app.py:356: trailing whitespace.
+[32m+[m[32m        )[m[41m[m
+app.py:357: trailing whitespace.
+[32m+[m[32m        st.markdown("")[m[41m[m
+app.py:358: trailing whitespace.
+[32m+[m[32m        if best_policy is not None:[m[41m[m
+app.py:359: trailing whitespace.
+[32m+[m[32m            st.metric("Mean job delay", f"{float(best_policy['mean_delay_h']):.2f} h")[m[41m[m
+app.py:360: trailing whitespace.
+[32m+[m[32m            st.metric("Deadline violations", int(best_policy["violations"]))[m[41m[m
+app.py:361: trailing whitespace.
+[32m+[m[41m[m
+app.py:362: trailing whitespace.
+[32m+[m[32m    st.markdown("#### Flexibility sensitivity")[m[41m[m
+app.py:363: trailing whitespace.
+[32m+[m[32m    if np.isclose(flexible_fraction, 0.6) and forecast_scheduling is not None:[m[41m[m
+app.py:364: trailing whitespace.
+[32m+[m[32m        sensitivity = forecast_scheduling[[m[41m[m
+app.py:365: trailing whitespace.
+[32m+[m[32m            forecast_scheduling["region"] == region[m[41m[m
+app.py:366: trailing whitespace.
+[32m+[m[32m        ].copy()[m[41m[m
+app.py:367: trailing whitespace.
+[32m+[m[32m        if rl_results is not None:[m[41m[m
+app.py:368: trailing whitespace.
+[32m+[m[32m            learned = rl_results[[m[41m[m
+app.py:369: trailing whitespace.
+[32m+[m[32m                (rl_results["region"] == region)[m[41m[m
+app.py:370: trailing whitespace.
+[32m+[m[32m                & (rl_results["policy"] == "rl_q_learning")[m[41m[m
+app.py:371: trailing whitespace.
+[32m+[m[32m            ].copy()[m[41m[m
+app.py:372: trailing whitespace.
+[32m+[m[32m            if not learned.empty:[m[41m[m
+app.py:373: trailing whitespace.
+[32m+[m[32m                learned["flexible_fraction"] = 0.6[m[41m[m
+app.py:374: trailing whitespace.
+[32m+[m[32m                learned["slack_hours"] = 24[m[41m[m
+app.py:375: trailing whitespace.
+[32m+[m[32m                sensitivity = pd.concat([sensitivity, learned], ignore_index=True, sort=False)[m[41m[m
+app.py:376: trailing whitespace.
+[32m+[m[32m    elif simulation is not None:[m[41m[m
+app.py:377: trailing whitespace.
+[32m+[m[32m        sensitivity = simulation[[m[41m[m
+app.py:378: trailing whitespace.
+[32m+[m[32m            (simulation["region"] == region)[m[41m[m
+app.py:379: trailing whitespace.
+[32m+[m[32m            & np.isclose(simulation["flexible_fraction"], flexible_fraction)[m[41m[m
+app.py:380: trailing whitespace.
+[32m+[m[32m            & (simulation["policy"].isin(["threshold", "forecast_seasonal24", "forecast_oracle"]))[m[41m[m
+app.py:381: trailing whitespace.
+[32m+[m[32m        ].copy()[m[41m[m
+app.py:382: trailing whitespace.
+[32m+[m[32m    else:[m[41m[m
+app.py:383: trailing whitespace.
+[32m+[m[32m        sensitivity = pd.DataFrame()[m[41m[m
+app.py:384: trailing whitespace.
+[32m+[m[32m    if not sensitivity.empty:[m[41m[m
+app.py:385: trailing whitespace.
+[32m+[m[32m        sensitivity = sensitivity[[m[41m[m
+app.py:386: trailing whitespace.
+[32m+[m[32m            sensitivity["policy"].isin([[m[41m[m
+app.py:387: trailing whitespace.
+[32m+[m[32m                "threshold",[m[41m[m
+app.py:388: trailing whitespace.
+[32m+[m[32m                "forecast_seasonal24",[m[41m[m
+app.py:389: trailing whitespace.
+[32m+[m[32m                "forecast_validation_tuned_blend",[m[41m[m
+app.py:390: trailing whitespace.
+[32m+[m[32m                "forecast_oracle",[m[41m[m
+app.py:391: trailing whitespace.
+[32m+[m[32m                "rl_q_learning",[m[41m[m
+app.py:392: trailing whitespace.
+[32m+[m[32m            ])[m[41m[m
+app.py:393: trailing whitespace.
+[32m+[m[32m        ].copy()[m[41m[m
+app.py:394: trailing whitespace.
+[32m+[m[32m        sensitivity["policy_label"] = sensitivity["policy"].map(policy_label)[m[41m[m
+app.py:395: trailing whitespace.
+[32m+[m[32m        fig = px.line([m[41m[m
+app.py:396: trailing whitespace.
+[32m+[m[32m            sensitivity,[m[41m[m
+app.py:397: trailing whitespace.
+[32m+[m[32m            x="slack_hours",[m[41m[m
+app.py:398: trailing whitespace.
+[32m+[m[32m            y="savings_pct",[m[41m[m
+app.py:399: trailing whitespace.
+[32m+[m[32m            color="policy_label",[m[41m[m
+app.py:400: trailing whitespace.
+[32m+[m[32m            markers=True,[m[41m[m
+app.py:401: trailing whitespace.
+[32m+[m[32m            color_discrete_map=POLICY_COLORS,[m[41m[m
+app.py:402: trailing whitespace.
+[32m+[m[32m            labels={[m[41m[m
+app.py:403: trailing whitespace.
+[32m+[m[32m                "slack_hours": "Maximum delay (hours)",[m[41m[m
+app.py:404: trailing whitespace.
+[32m+[m[32m                "savings_pct": "Emission savings (%)",[m[41m[m
+app.py:405: trailing whitespace.
+[32m+[m[32m                "policy_label": "Policy",[m[41m[m
+app.py:406: trailing whitespace.
+[32m+[m[32m            },[m[41m[m
+app.py:407: trailing whitespace.
+[32m+[m[32m        )[m[41m[m
+app.py:408: trailing whitespace.
+[32m+[m[32m        st.plotly_chart(style_figure(fig, 340), width="stretch")[m[41m[m
+app.py:409: trailing whitespace.
+[32m+[m[32m    else:[m[41m[m
+app.py:410: trailing whitespace.
+[32m+[m[32m        st.info("Sensitivity results are not available for this selection.")[m[41m[m
+app.py:411: trailing whitespace.
+[32m+[m[41m[m
+app.py:412: trailing whitespace.
+[32m+[m[32mwith tab_scheduling:[m[41m[m
+app.py:413: trailing whitespace.
+[32m+[m[32m    st.subheader("Scheduling outcomes")[m[41m[m
+app.py:414: trailing whitespace.
+[32m+[m[32m    st.markdown([m[41m[m
+app.py:415: trailing whitespace.
+[32m+[m[32m        '<div class="section-note">Compare emission savings with the cost of waiting. '[m[41m[m
+app.py:416: trailing whitespace.
+[32m+[m[32m        "The perfect-foresight oracle is an unattainable reference.</div>",[m[41m[m
+app.py:417: trailing whitespace.
+[32m+[m[32m        unsafe_allow_html=True,[m[41m[m
+app.py:418: trailing whitespace.
+[32m+[m[32m    )[m[41m[m
+app.py:419: trailing whitespace.
+[32m+[m[32m    if scenario.empty:[m[41m[m
+app.py:420: trailing whitespace.
+[32m+[m[32m        st.info("No scheduling result matches this region and scenario.")[m[41m[m
+app.py:421: trailing whitespace.
+[32m+[m[32m    else:[m[41m[m
+app.py:422: trailing whitespace.
+[32m+[m[32m        left, right = st.columns([1.3, 1])[m[41m[m
+app.py:423: trailing whitespace.
+[32m+[m[32m        with left:[m[41m[m
+app.py:424: trailing whitespace.
+[32m+[m[32m            fig = format_policy_chart(scenario)[m[41m[m
+app.py:425: trailing whitespace.
+[32m+[m[32m            fig.update_layout(yaxis_title="Emission savings (%)", xaxis_title="")[m[41m[m
+app.py:426: trailing whitespace.
+[32m+[m[32m            st.plotly_chart(fig, width="stretch")[m[41m[m
+app.py:427: trailing whitespace.
+[32m+[m[32m        with right:[m[41m[m
+app.py:428: trailing whitespace.
+[32m+[m[32m            metrics_view = scenario[[m[41m[m
+app.py:429: trailing whitespace.
+[32m+[m[32m                ["policy_label", "savings_pct", "mean_delay_h", "violations", "n_jobs"][m[41m[m
+app.py:430: trailing whitespace.
+[32m+[m[32m            ].rename([m[41m[m
+app.py:431: trailing whitespace.
+[32m+[m[32m                columns={[m[41m[m
+app.py:432: trailing whitespace.
+[32m+[m[32m                    "policy_label": "Policy",[m[41m[m
+app.py:433: trailing whitespace.
+[32m+[m[32m                    "savings_pct": "Savings (%)",[m[41m[m
+app.py:434: trailing whitespace.
+[32m+[m[32m                    "mean_delay_h": "Mean delay (h)",[m[41m[m
+app.py:435: trailing whitespace.
+[32m+[m[32m                    "violations": "Violations",[m[41m[m
+app.py:436: trailing whitespace.
+[32m+[m[32m                    "n_jobs": "Jobs",[m[41m[m
+app.py:437: trailing whitespace.
+[32m+[m[32m                }[m[41m[m
+app.py:438: trailing whitespace.
+[32m+[m[32m            )[m[41m[m
+app.py:439: trailing whitespace.
+[32m+[m[32m            st.dataframe([m[41m[m
+app.py:440: trailing whitespace.
+[32m+[m[32m                metrics_view.style.format([m[41m[m
+app.py:441: trailing whitespace.
+[32m+[m[32m                    {"Savings (%)": "{:.2f}", "Mean delay (h)": "{:.2f}", "Violations": "{:.0f}", "Jobs": "{:.0f}"}[m[41m[m
+app.py:442: trailing whitespace.
+[32m+[m[32m                ),[m[41m[m
+app.py:443: trailing whitespace.
+[32m+[m[32m                hide_index=True,[m[41m[m
+app.py:444: trailing whitespace.
+[32m+[m[32m                width="stretch",[m[41m[m
+app.py:445: trailing whitespace.
+[32m+[m[32m            )[m[41m[m
+app.py:446: trailing whitespace.
+[32m+[m[32m        st.caption([m[41m[m
+app.py:447: trailing whitespace.
+[32m+[m[32m            "Savings are relative to the run-immediately baseline for the same workload trace."[m[41m[m
+app.py:448: trailing whitespace.
+[32m+[m[32m        )[m[41m[m
+app.py:449: trailing whitespace.
+[32m+[m[41m[m
+app.py:450: trailing whitespace.
+[32m+[m[32mwith tab_forecasts:[m[41m[m
+app.py:451: trailing whitespace.
+[32m+[m[32m    st.subheader(f"Forecast accuracy · {region}")[m[41m[m
+app.py:452: trailing whitespace.
+[32m+[m[32m    if forecast_metrics is None:[m[41m[m
+app.py:453: trailing whitespace.
+[32m+[m[32m        st.info("Forecast metrics are not available.")[m[41m[m
+app.py:454: trailing whitespace.
+[32m+[m[32m    else:[m[41m[m
+app.py:455: trailing whitespace.
+[32m+[m[32m        forecast_region = forecast_metrics[forecast_metrics["region"] == region].copy()[m[41m[m
+app.py:456: trailing whitespace.
+[32m+[m[32m        metric_options = {"MAE": "MAE (gCO₂/kWh)", "RMSE": "RMSE (gCO₂/kWh)", "MAPE_%": "MAPE (%)"}[m[41m[m
+app.py:457: trailing whitespace.
+[32m+[m[32m        metric_key = st.selectbox("Error metric", list(metric_options), key="forecast_metric")[m[41m[m
+app.py:458: trailing whitespace.
+[32m+[m[32m        horizons = sorted(forecast_region["horizon_h"].dropna().astype(int).unique().tolist())[m[41m[m
+app.py:459: trailing whitespace.
+[32m+[m[32m        chosen_horizons = st.multiselect([m[41m[m
+app.py:460: trailing whitespace.
+[32m+[m[32m            "Forecast horizons",[m[41m[m
+app.py:461: trailing whitespace.
+[32m+[m[32m            horizons,[m[41m[m
+app.py:462: trailing whitespace.
+[32m+[m[32m            default=horizons,[m[41m[m
+app.py:463: trailing whitespace.
+[32m+[m[32m            format_func=lambda value: f"{value}h",[m[41m[m
+app.py:464: trailing whitespace.
+[32m+[m[32m        )[m[41m[m
+app.py:465: trailing whitespace.
+[32m+[m[32m        filtered = forecast_region[[m[41m[m
+app.py:466: trailing whitespace.
+[32m+[m[32m            forecast_region["horizon_h"].isin(chosen_horizons)[m[41m[m
+app.py:467: trailing whitespace.
+[32m+[m[32m        ].copy()[m[41m[m
+app.py:468: trailing whitespace.
+[32m+[m[32m        if filtered.empty:[m[41m[m
+app.py:469: trailing whitespace.
+[32m+[m[32m            st.info("Choose at least one horizon to display forecast results.")[m[41m[m
+app.py:470: trailing whitespace.
+[32m+[m[32m        else:[m[41m[m
+app.py:471: trailing whitespace.
+[32m+[m[32m            filtered["model_label"] = filtered["model"].map(policy_label)[m[41m[m
+app.py:472: trailing whitespace.
+[32m+[m[32m            fig = px.bar([m[41m[m
+app.py:473: trailing whitespace.
+[32m+[m[32m                filtered,[m[41m[m
+app.py:474: trailing whitespace.
+[32m+[m[32m                x="horizon_h",[m[41m[m
+app.py:475: trailing whitespace.
+[32m+[m[32m                y=metric_key,[m[41m[m
+app.py:476: trailing whitespace.
+[32m+[m[32m                color="model_label",[m[41m[m
+app.py:477: trailing whitespace.
+[32m+[m[32m                barmode="group",[m[41m[m
+app.py:478: trailing whitespace.
+[32m+[m[32m                labels={[m[41m[m
+app.py:479: trailing whitespace.
+[32m+[m[32m                    "horizon_h": "Forecast horizon",[m[41m[m
+app.py:480: trailing whitespace.
+[32m+[m[32m                    metric_key: metric_options[metric_key],[m[41m[m
+app.py:481: trailing whitespace.
+[32m+[m[32m                    "model_label": "Forecast model",[m[41m[m
+app.py:482: trailing whitespace.
+[32m+[m[32m                },[m[41m[m
+app.py:483: trailing whitespace.
+[32m+[m[32m                text_auto=".2f",[m[41m[m
+app.py:484: trailing whitespace.
+[32m+[m[32m            )[m[41m[m
+app.py:485: trailing whitespace.
+[32m+[m[32m            st.plotly_chart(style_figure(fig, 440), width="stretch")[m[41m[m
+app.py:486: trailing whitespace.
+[32m+[m[32m            blend_rows = forecast_region[[m[41m[m
+app.py:487: trailing whitespace.
+[32m+[m[32m                forecast_region["model"].isin(["validation_tuned_blend", "paper_ensemble"])[m[41m[m
+app.py:488: trailing whitespace.
+[32m+[m[32m            ][["horizon_h", "model", "MAE", "RMSE", "MAPE_%"]].copy()[m[41m[m
+app.py:489: trailing whitespace.
+[32m+[m[32m            blend_rows["model"] = blend_rows["model"].map(policy_label)[m[41m[m
+app.py:490: trailing whitespace.
+[32m+[m[32m            st.markdown("#### Validation-tuned blend vs paper-style ensemble")[m[41m[m
+app.py:491: trailing whitespace.
+[32m+[m[32m            st.dataframe([m[41m[m
+app.py:492: trailing whitespace.
+[32m+[m[32m                blend_rows.rename([m[41m[m
+app.py:493: trailing whitespace.
+[32m+[m[32m                    columns={[m[41m[m
+app.py:494: trailing whitespace.
+[32m+[m[32m                        "horizon_h": "Horizon (h)",[m[41m[m
+app.py:495: trailing whitespace.
+[32m+[m[32m                        "model": "Model",[m[41m[m
+app.py:496: trailing whitespace.
+[32m+[m[32m                        "MAE": "MAE (gCO₂/kWh)",[m[41m[m
+app.py:497: trailing whitespace.
+[32m+[m[32m                        "RMSE": "RMSE (gCO₂/kWh)",[m[41m[m
+app.py:498: trailing whitespace.
+[32m+[m[32m                        "MAPE_%": "MAPE (%)",[m[41m[m
+app.py:499: trailing whitespace.
+[32m+[m[32m                    }[m[41m[m
+app.py:500: trailing whitespace.
+[32m+[m[32m                ).sort_values(["Horizon (h)", "Model"]),[m[41m[m
+app.py:501: trailing whitespace.
+[32m+[m[32m                hide_index=True,[m[41m[m
+app.py:502: trailing whitespace.
+[32m+[m[32m                width="stretch",[m[41m[m
+app.py:503: trailing whitespace.
+[32m+[m[32m            )[m[41m[m
+app.py:504: trailing whitespace.
+[32m+[m[32m            st.caption([m[41m[m
+app.py:505: trailing whitespace.
+[32m+[m[32m                "The 2023 holdout is used for evaluation, not for selecting the validation-tuned blend."[m[41m[m
+app.py:506: trailing whitespace.
+[32m+[m[32m            )[m[41m[m
+app.py:507: trailing whitespace.
+[32m+[m[41m[m
+app.py:508: trailing whitespace.
+[32m+[m[32mwith tab_rl:[m[41m[m
+app.py:509: trailing whitespace.
+[32m+[m[32m    st.subheader("Q-learning policy benchmark")[m[41m[m
+app.py:510: trailing whitespace.
+[32m+[m[32m    st.markdown([m[41m[m
+app.py:511: trailing whitespace.
+[32m+[m[32m        '<div class="section-note">Tabular Q-learning trained on historical data and evaluated '[m[41m[m
+app.py:512: trailing whitespace.
+[32m+[m[32m        "alongside rule-based and forecast-based policies. The reported RL run uses 60% flexible "[m[41m[m
+app.py:513: trailing whitespace.
+[32m+[m[32m        "jobs and 24 hours of slack.</div>",[m[41m[m
+app.py:514: trailing whitespace.
+[32m+[m[32m        unsafe_allow_html=True,[m[41m[m
+app.py:515: trailing whitespace.
+[32m+[m[32m    )[m[41m[m
+app.py:516: trailing whitespace.
+[32m+[m[32m    if rl_results is None:[m[41m[m
+app.py:517: trailing whitespace.
+[32m+[m[32m        st.info("Q-learning results are not available. Run `python -m src.scheduling.rl_scheduler`.")[m[41m[m
+app.py:518: trailing whitespace.
+[32m+[m[32m    else:[m[41m[m
+app.py:519: trailing whitespace.
+[32m+[m[32m        learned_results = rl_results[rl_results["policy"] == "rl_q_learning"].copy()[m[41m[m
+app.py:520: trailing whitespace.
+[32m+[m[32m        cards = st.columns(len(learned_results))[m[41m[m
+app.py:521: trailing whitespace.
+[32m+[m[32m        for card, (_, row) in zip(cards, learned_results.iterrows()):[m[41m[m
+app.py:522: trailing whitespace.
+[32m+[m[32m            with card:[m[41m[m
+app.py:523: trailing whitespace.
+[32m+[m[32m                card.metric(f"{row['region']} savings", f"{row['savings_pct']:.2f}%")[m[41m[m
+app.py:524: trailing whitespace.
+[32m+[m[32m                st.caption([m[41m[m
+app.py:525: trailing whitespace.
+[32m+[m[32m                    f"Mean delay {row['mean_delay_h']:.2f} h · "[m[41m[m
+app.py:526: trailing whitespace.
+[32m+[m[32m                    f"{int(row['violations'])} deadline violations"[m[41m[m
+app.py:527: trailing whitespace.
+[32m+[m[32m                )[m[41m[m
+app.py:528: trailing whitespace.
+[32m+[m[32m        rl_chart_data = rl_results.copy()[m[41m[m
+app.py:529: trailing whitespace.
+[32m+[m[32m        rl_chart_data["policy_label"] = rl_chart_data["policy"].map(policy_label)[m[41m[m
+app.py:530: trailing whitespace.
+[32m+[m[32m        fig = px.bar([m[41m[m
+app.py:531: trailing whitespace.
+[32m+[m[32m            rl_chart_data,[m[41m[m
+app.py:532: trailing whitespace.
+[32m+[m[32m            x="region",[m[41m[m
+app.py:533: trailing whitespace.
+[32m+[m[32m            y="savings_pct",[m[41m[m
+app.py:534: trailing whitespace.
+[32m+[m[32m            color="policy_label",[m[41m[m
+app.py:535: trailing whitespace.
+[32m+[m[32m            barmode="group",[m[41m[m
+app.py:536: trailing whitespace.
+[32m+[m[32m            color_discrete_map=POLICY_COLORS,[m[41m[m
+app.py:537: trailing whitespace.
+[32m+[m[32m            labels={[m[41m[m
+app.py:538: trailing whitespace.
+[32m+[m[32m                "region": "Grid region",[m[41m[m
+app.py:539: trailing whitespace.
+[32m+[m[32m                "savings_pct": "Emission savings (%)",[m[41m[m
+app.py:540: trailing whitespace.
+[32m+[m[32m                "policy_label": "Policy",[m[41m[m
+app.py:541: trailing whitespace.
+[32m+[m[32m            },[m[41m[m
+app.py:542: trailing whitespace.
+[32m+[m[32m            text_auto=".1f",[m[41m[m
+app.py:543: trailing whitespace.
+[32m+[m[32m        )[m[41m[m
+app.py:544: trailing whitespace.
+[32m+[m[32m        st.plotly_chart(style_figure(fig, 420), width="stretch")[m[41m[m
+app.py:545: trailing whitespace.
+[32m+[m[32m        st.dataframe([m[41m[m
+app.py:546: trailing whitespace.
+[32m+[m[32m            rl_results.rename([m[41m[m
+app.py:547: trailing whitespace.
+[32m+[m[32m                columns={[m[41m[m
+app.py:548: trailing whitespace.
+[32m+[m[32m                    "region": "Region",[m[41m[m
+app.py:549: trailing whitespace.
+[32m+[m[32m                    "policy": "Policy",[m[41m[m
+app.py:550: trailing whitespace.
+[32m+[m[32m                    "savings_pct": "Savings (%)",[m[41m[m
+app.py:551: trailing whitespace.
+[32m+[m[32m                    "emissions_kg": "Emissions (kg CO₂)",[m[41m[m
+app.py:552: trailing whitespace.
+[32m+[m[32m                    "mean_delay_h": "Mean delay (h)",[m[41m[m
+app.py:553: trailing whitespace.
+[32m+[m[32m                    "violations": "Violations",[m[41m[m
+app.py:554: trailing whitespace.
+[32m+[m[32m                    "n_jobs": "Jobs",[m[41m[m
+app.py:555: trailing whitespace.
+[32m+[m[32m                }[m[41m[m
+app.py:556: trailing whitespace.
+[32m+[m[32m            ),[m[41m[m
+app.py:557: trailing whitespace.
+[32m+[m[32m            hide_index=True,[m[41m[m
+app.py:558: trailing whitespace.
+[32m+[m[32m            width="stretch",[m[41m[m
+app.py:559: trailing whitespace.
+[32m+[m[32m        )[m[41m[m
+app.py:560: trailing whitespace.
+[32m+[m[41m[m
+app.py:561: trailing whitespace.
+[32m+[m[32mwith tab_data:[m[41m[m
+app.py:562: trailing whitespace.
+[32m+[m[32m    st.subheader("Results explorer")[m[41m[m
+app.py:563: trailing whitespace.
+[32m+[m[32m    dataset_name = st.selectbox("Choose a results dataset", list(DATASETS))[m[41m[m
+app.py:564: trailing whitespace.
+[32m+[m[32m    data = results[dataset_name][m[41m[m
+app.py:565: trailing whitespace.
+[32m+[m[32m    if data is None:[m[41m[m
+app.py:566: trailing whitespace.
+[32m+[m[32m        st.info(f"`results/{DATASETS[dataset_name]}` has not been generated yet.")[m[41m[m
+app.py:567: trailing whitespace.
+[32m+[m[32m    else:[m[41m[m
+app.py:568: trailing whitespace.
+[32m+[m[32m        st.caption(f"{len(data):,} rows · {len(data.columns)} columns")[m[41m[m
+app.py:569: trailing whitespace.
+[32m+[m[32m        st.dataframe(data, hide_index=True, width="stretch")[m[41m[m
+app.py:570: trailing whitespace.
+[32m+[m[32m        st.download_button([m[41m[m
+app.py:571: trailing whitespace.
+[32m+[m[32m            "Download CSV",[m[41m[m
+app.py:572: trailing whitespace.
+[32m+[m[32m            data=data.to_csv(index=False).encode("utf-8"),[m[41m[m
+app.py:573: trailing whitespace.
+[32m+[m[32m            file_name=DATASETS[dataset_name],[m[41m[m
+app.py:574: trailing whitespace.
+[32m+[m[32m            mime="text/csv",[m[41m[m
+app.py:575: trailing whitespace.
+[32m+[m[32m        )[m[41m[m
+app.py:576: trailing whitespace.
+[32m+[m[41m[m
+app.py:577: trailing whitespace.
+[32m+[m[32mst.divider()[m[41m[m
+app.py:578: trailing whitespace.
+[32m+[m[32mst.caption([m[41m[m
+app.py:579: trailing whitespace.
+[32m+[m[32m    "Carbon-Aware Workload Scheduling · India and UK · Emissions are reported in kg CO₂; "[m[41m[m
+app.py:580: trailing whitespace.
+[32m+[m[32m    "carbon-intensity forecast errors are in gCO₂/kWh."[m[41m[m
+app.py:581: trailing whitespace.
+[32m+[m[32m)[m[41m[m
+results/rl_results.csv:1: trailing whitespace.
+[32m+[m[32mregion,policy,savings_pct,emissions_kg,mean_delay_h,violations,n_jobs[m[41m[m
+results/rl_results.csv:2: trailing whitespace.
+[32m+[m[32mIndia,baseline,0.0,389093.6,0.0,0,8630[m[41m[m
+results/rl_results.csv:3: trailing whitespace.
+[32m+[m[32mIndia,threshold,2.65,378780.8,3.51,0,8630[m[41m[m
+results/rl_results.csv:4: trailing whitespace.
+[32m+[m[32mIndia,forecast_seasonal24,3.936,373778.3,7.32,2,8630[m[41m[m
+results/rl_results.csv:5: trailing whitespace.
+[32m+[m[32mIndia,forecast_oracle,4.137,372995.8,7.88,3,8630[m[41m[m
+results/rl_results.csv:6: trailing whitespace.
+[32m+[m[32mIndia,rl_q_learning,2.922,377725.2,11.28,0,8630[m[41m[m
+results/rl_results.csv:7: trailing whitespace.
+[32m+[m[32mUK,baseline,0.0,95362.8,0.0,0,8630[m[41m[m
+results/rl_results.csv:8: trailing whitespace.
+[32m+[m[32mUK,threshold,5.129,90471.9,6.77,2,8630[m[41m[m
+results/rl_results.csv:9: trailing whitespace.
+[32m+[m[32mUK,forecast_seasonal24,5.747,89882.5,6.47,1,8630[m[41m[m
+results/rl_results.csv:10: trailing whitespace.
+[32m+[m[32mUK,forecast_oracle,14.021,81992.3,7.03,3,8630[m[41m[m
+results/rl_results.csv:11: trailing whitespace.
+[32m+[m[32mUK,rl_q_learning,4.233,91326.4,10.93,0,8630[m[41m[m
+results/tables/table5_rl_scheduler.csv:1: trailing whitespace.
+[32m+[m[32mpolicy_label,India: mean delay (h),UK: mean delay (h),India: saving (%),UK: saving (%),India: violations,UK: violations[m[41m[m
+results/tables/table5_rl_scheduler.csv:2: trailing whitespace.
+[32m+[m[32mBaseline (run now),0.0,0.0,0.0,0.0,0.0,0.0[m[41m[m
+results/tables/table5_rl_scheduler.csv:3: trailing whitespace.
+[32m+[m[32mThreshold rule,3.51,6.77,2.65,5.13,0.0,2.0[m[41m[m
+results/tables/table5_rl_scheduler.csv:4: trailing whitespace.
+[32m+[m[32mSeasonal-24h guess,7.32,6.47,3.94,5.75,2.0,1.0[m[41m[m
+results/tables/table5_rl_scheduler.csv:5: trailing whitespace.
+[32m+[m[32mRL Q-learning,11.28,10.93,2.92,4.23,0.0,0.0[m[41m[m
+results/tables/table5_rl_scheduler.csv:6: trailing whitespace.
+[32m+[m[32mOracle (perfect),7.88,7.03,4.14,14.02,3.0,3.0[m[41m[m
+src/analysis/figures.py:23: trailing whitespace.
+[32m+[m[32m    "rl_q_learning": "RL Q-learning",[m[41m[m
+src/analysis/figures.py:26: trailing whitespace.
+[32m+[m[32m                "Validation-tuned blend", "Paper LSTM+XGBoost", "RL Q-learning",[m[41m[m
+src/analysis/figures.py:27: trailing whitespace.
+[32m+[m[32m                "Oracle (perfect)"][m[41m[m
+src/analysis/figures.py:208: trailing whitespace.
+[32m+[m[32mdef fig_rl_scheduling(rl):[m[41m[m
+src/analysis/figures.py:209: trailing whitespace.
+[32m+[m[32m    d = rl.copy()[m[41m[m
+src/analysis/figures.py:210: trailing whitespace.
+[32m+[m[32m    d["policy_label"] = d.policy.map(policy_label)[m[41m[m
+src/analysis/figures.py:211: trailing whitespace.
+[32m+[m[32m    order = [p for p in ["Baseline (run now)", "Threshold rule",[m[41m[m
+src/analysis/figures.py:212: trailing whitespace.
+[32m+[m[32m                         "Seasonal-24h guess", "RL Q-learning",[m[41m[m
+src/analysis/figures.py:213: trailing whitespace.
+[32m+[m[32m                         "Oracle (perfect)"] if p in set(d.policy_label)][m[41m[m
+src/analysis/figures.py:214: trailing whitespace.
+[32m+[m[32m    fig, ax = plt.subplots(figsize=(8, 4))[m[41m[m
+src/analysis/figures.py:215: trailing whitespace.
+[32m+[m[32m    sns.barplot(data=d, x="policy_label", y="savings_pct", hue="region",[m[41m[m
+src/analysis/figures.py:216: trailing whitespace.
+[32m+[m[32m                order=order, hue_order=[r for r in REGIONS if r in set(d.region)],[m[41m[m
+src/analysis/figures.py:217: trailing whitespace.
+[32m+[m[32m                palette=REGION_COLORS, errorbar=None, ax=ax)[m[41m[m
+src/analysis/figures.py:218: trailing whitespace.
+[32m+[m[32m    for container in ax.containers:[m[41m[m
+src/analysis/figures.py:219: trailing whitespace.
+[32m+[m[32m        ax.bar_label(container, fmt="%.1f", padding=2, fontsize=8)[m[41m[m
+src/analysis/figures.py:220: trailing whitespace.
+[32m+[m[32m    ax.set(xlabel="", ylabel="Emission saving vs baseline (%)",[m[41m[m
+src/analysis/figures.py:221: trailing whitespace.
+[32m+[m[32m           title="Q-learning scheduler (60% flexible jobs, 24 h slack)")[m[41m[m
+src/analysis/figures.py:222: trailing whitespace.
+[32m+[m[32m    plt.setp(ax.get_xticklabels(), rotation=15, ha="right")[m[41m[m
+src/analysis/figures.py:223: trailing whitespace.
+[32m+[m[32m    ax.legend(title="")[m[41m[m
+src/analysis/figures.py:224: trailing whitespace.
+[32m+[m[32m    _save_fig(fig, "fig09_rl_scheduler.png")[m[41m[m
+src/analysis/figures.py:225: trailing whitespace.
+[32m+[m[41m[m
+src/analysis/figures.py:226: trailing whitespace.
+[32m+[m[41m[m
+src/analysis/figures.py:268: trailing whitespace.
+[32m+[m[41m[m
+src/analysis/figures.py:269: trailing whitespace.
+[32m+[m[32mdef table_rl_scheduling(rl):[m[41m[m
+src/analysis/figures.py:270: trailing whitespace.
+[32m+[m[32m    d = rl.copy()[m[41m[m
+src/analysis/figures.py:271: trailing whitespace.
+[32m+[m[32m    d["policy_label"] = d.policy.map(policy_label)[m[41m[m
+src/analysis/figures.py:272: trailing whitespace.
+[32m+[m[32m    metric_labels = {[m[41m[m
+src/analysis/figures.py:273: trailing whitespace.
+[32m+[m[32m        "savings_pct": "saving (%)",[m[41m[m
+src/analysis/figures.py:274: trailing whitespace.
+[32m+[m[32m        "mean_delay_h": "mean delay (h)",[m[41m[m
+src/analysis/figures.py:275: trailing whitespace.
+[32m+[m[32m        "violations": "violations",[m[41m[m
+src/analysis/figures.py:276: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+src/analysis/figures.py:277: trailing whitespace.
+[32m+[m[32m    t = d.pivot_table(index="policy_label", columns="region",[m[41m[m
+src/analysis/figures.py:278: trailing whitespace.
+[32m+[m[32m                      values=list(metric_labels))[m[41m[m
+src/analysis/figures.py:279: trailing whitespace.
+[32m+[m[32m    t.columns = [f"{region}: {metric_labels[metric]}"[m[41m[m
+src/analysis/figures.py:280: trailing whitespace.
+[32m+[m[32m                 for metric, region in t.columns][m[41m[m
+src/analysis/figures.py:281: trailing whitespace.
+[32m+[m[32m    order = [p for p in ["Baseline (run now)", "Threshold rule",[m[41m[m
+src/analysis/figures.py:282: trailing whitespace.
+[32m+[m[32m                         "Seasonal-24h guess", "RL Q-learning",[m[41m[m
+src/analysis/figures.py:283: trailing whitespace.
+[32m+[m[32m                         "Oracle (perfect)"] if p in t.index][m[41m[m
+src/analysis/figures.py:284: trailing whitespace.
+[32m+[m[32m    _save_table(t.loc[order].round(2), "table5_rl_scheduler.csv")[m[41m[m
+src/analysis/figures.py:285: trailing whitespace.
+[32m+[m[41m[m
+src/analysis/figures.py:320: trailing whitespace.
+[32m+[m[41m[m
+src/analysis/figures.py:321: trailing whitespace.
+[32m+[m[32m    rl = _read_csv(os.path.join(RESULTS_DIR, "rl_results.csv"))[m[41m[m
+src/analysis/figures.py:322: trailing whitespace.
+[32m+[m[32m    if rl is not None:[m[41m[m
+src/analysis/figures.py:323: trailing whitespace.
+[32m+[m[32m        fig_rl_scheduling(rl)[m[41m[m
+src/analysis/figures.py:324: trailing whitespace.
+[32m+[m[32m        table_rl_scheduling(rl)[m[41m[m
