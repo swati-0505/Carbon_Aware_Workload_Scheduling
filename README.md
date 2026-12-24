@@ -57,6 +57,12 @@ For the 60% flexible-workload, 24-hour-delay scenario:
 
 The previous-day and tuned ML forecasts outperform the threshold and Q-learning policies in this scenario. The perfect-foresight oracle remains the upper reference bound.
 
+#### Dashboard views
+
+![Grid intelligence dashboard](results/screenshots/grid-intelligence-dashboard.png)
+
+![India scheduling policy comparison](results/screenshots/india-policy-comparison.png)
+
 ## Methods
 
 ### Data
