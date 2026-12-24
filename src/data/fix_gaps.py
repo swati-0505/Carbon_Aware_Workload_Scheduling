@@ -43,11 +43,13 @@ def fix(name):
 
     s = s[(s.index >= START) & (s.index <= END)]
     bad = int((s < BAD_BELOW).sum())
+    bad_mask = s.index[(s < BAD_BELOW)]
     s[s < BAD_BELOW] = float("nan")
 
     full = pd.date_range(START, END, freq="h")
     s = s.reindex(full)
     missing = s.isna()
+    missing_mask = s.index[missing]
     n_missing = int(missing.sum())
     gap = longest_run(missing.values)
 
@@ -65,6 +67,15 @@ def fix(name):
     print(f"   now: mean {s.mean():.0f}, min {s.min():.0f}, "
           f"max {s.max():.0f} gCO2/kWh")
     print(f"   backup: {backup}")
+
+    quality_path = os.path.join(PROCESSED, name.replace(".csv", "_quality.csv"))
+    quality = pd.DataFrame({
+        "timestamp": s.index,
+        "carbon_intensity": s.values,
+        "was_missing": s.index.isin(missing_mask),
+        "was_bad_below_5": s.index.isin(bad_mask),
+    })
+    quality.to_csv(quality_path, index=False)
 
 if __name__ == "__main__":
     for f in FILES:

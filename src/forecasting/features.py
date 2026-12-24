@@ -3,7 +3,7 @@ import os
 import numpy as np
 import pandas as pd
 
-LAGS = [0, 1, 2, 3, 6, 12, 24, 48, 168]
+LAGS = [0, 1, 2, 3, 6, 12, 24, 48, 72, 168, 336]
 EXOGENOUS_LAGS = [0, 1, 6, 24, 168]
 PROCESSED_DIR = os.path.join("data", "processed")
 
@@ -35,6 +35,13 @@ def load_exogenous(region, index):
         raise ValueError(f"{path} does not contain usable generation-mix or demand features")
 
     exogenous = exogenous.reindex(index)
+    external_path = os.path.join(PROCESSED_DIR, f"{region.lower()}_external.csv")
+    if os.path.exists(external_path):
+        external = pd.read_csv(external_path, parse_dates=["timestamp"])
+        external = external.set_index("timestamp").sort_index().reindex(index)
+        external = external.select_dtypes(include=[np.number])
+        if not external.empty:
+            exogenous = exogenous.join(external, how="left")
     exogenous["grid_features_missing"] = exogenous.isna().any(axis=1).astype(float)
     exogenous = exogenous.ffill()
     if exogenous.isna().to_numpy().any():
@@ -49,7 +56,10 @@ def make_features(ci, horizon, exogenous=None):
         X[f"lag_{k}"] = ci.shift(k)
     X["roll_mean_24"] = ci.rolling(24).mean()
     X["roll_std_24"] = ci.rolling(24).std()
+    X["roll_mean_48"] = ci.rolling(48).mean()
     X["roll_mean_168"] = ci.rolling(168).mean()
+    X["roll_std_168"] = ci.rolling(168).std()
+    X["trend_24"] = ci - ci.shift(24)
     X["trend_6"] = ci - ci.shift(6)
     k24 = -(-horizon // 24) * 24 - horizon
     k168 = -(-horizon // 168) * 168 - horizon

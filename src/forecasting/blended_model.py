@@ -7,10 +7,42 @@ BLEND_WEIGHTS = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
 
 
 def _model_candidates():
+    candidates = []
+
+    try:
+        from sklearn.ensemble import ExtraTreesRegressor, RandomForestRegressor
+
+        candidates.extend(
+            [
+                (
+                    "extra_trees",
+                    lambda: ExtraTreesRegressor(
+                        n_estimators=350,
+                        min_samples_leaf=2,
+                        max_features=0.8,
+                        n_jobs=-1,
+                        random_state=0,
+                    ),
+                ),
+                (
+                    "random_forest",
+                    lambda: RandomForestRegressor(
+                        n_estimators=350,
+                        min_samples_leaf=3,
+                        max_features=0.8,
+                        n_jobs=-1,
+                        random_state=0,
+                    ),
+                ),
+            ]
+        )
+    except ImportError:
+        pass
+
     try:
         import lightgbm as lgb
 
-        return [
+        candidates.extend([
             (
                 "lightgbm",
                 lambda: lgb.LGBMRegressor(
@@ -54,14 +86,14 @@ def _model_candidates():
                     verbose=-1,
                 ),
             ),
-        ]
+        ])
     except ImportError:
         try:
             from sklearn.ensemble import HistGradientBoostingRegressor
         except ImportError:
-            return []
-
-        return [
+            pass
+        else:
+            candidates.extend([
             (
                 "hist_gbm(sklearn)",
                 lambda: HistGradientBoostingRegressor(
@@ -70,7 +102,8 @@ def _model_candidates():
                     random_state=0,
                 ),
             )
-        ]
+            ])
+    return candidates
 
 
 def select_blend(y_true, model_predictions, baseline_predictions):
@@ -120,9 +153,7 @@ def fit_predict_blended(ci, horizon, train_end, prediction_index=None):
     baseline_series = baselines.all_baselines(ci, horizon)
     validation_truth = []
     validation_models = {name: [] for name, _ in candidates}
-    validation_baselines = {
-        name: [] for name in ("persistence", "seasonal_naive_24h", "seasonal_naive_168h")
-    }
+    validation_baselines = {name: [] for name in baseline_series}
 
     for start, end in folds:
         train_mask = X.index <= start - pd.Timedelta(hours=horizon + 1)

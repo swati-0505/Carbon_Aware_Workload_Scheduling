@@ -37,3 +37,43 @@ def generate_jobs(n_hours, jobs_per_hour=1.0, flexible_fraction=0.6,
         "flexible": flexible,
         "slack": slack.astype(int),
     })
+
+
+def load_jobs(path, n_hours=None):
+    """Load a real or externally supplied workload trace.
+
+    Required columns: arrival, duration, power_kw. Optional columns:
+    job_id, flexible, slack. Arrival values must be integer hourly offsets.
+    """
+    jobs = pd.read_csv(path)
+    required = {"arrival", "duration", "power_kw"}
+    missing = required - set(jobs.columns)
+    if missing:
+        raise ValueError(
+            f"{path} missing workload columns: {', '.join(sorted(missing))}"
+        )
+
+    jobs = jobs.copy()
+    jobs["arrival"] = pd.to_numeric(jobs["arrival"], errors="raise").astype(int)
+    jobs["duration"] = pd.to_numeric(jobs["duration"], errors="raise").astype(int)
+    jobs["power_kw"] = pd.to_numeric(jobs["power_kw"], errors="raise").astype(float)
+    if "job_id" not in jobs:
+        jobs["job_id"] = np.arange(len(jobs))
+    if "flexible" not in jobs:
+        jobs["flexible"] = True
+    if "slack" not in jobs:
+        jobs["slack"] = np.where(jobs["flexible"], 24, 0)
+    else:
+        jobs["slack"] = pd.to_numeric(jobs["slack"], errors="raise").astype(int)
+
+    if jobs[["arrival", "duration", "power_kw"]].isna().any().any():
+        raise ValueError(f"{path} contains missing workload values")
+    if (jobs["arrival"] < 0).any():
+        raise ValueError("Workload arrival offsets must be non-negative")
+    if (jobs["duration"] <= 0).any():
+        raise ValueError("Workload durations must be positive")
+    if (jobs["power_kw"] <= 0).any():
+        raise ValueError("Workload power values must be positive")
+    if n_hours is not None:
+        jobs = jobs[jobs["arrival"] < n_hours].copy()
+    return jobs

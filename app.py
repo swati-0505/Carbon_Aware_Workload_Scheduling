@@ -14,6 +14,7 @@ DATASETS = {
     "Forecast-informed scheduling": "forecast_scheduling_results.csv",
     "Forecast accuracy": "forecast_metrics.csv",
     "Q-learning scheduler": "rl_results.csv",
+    "Repeated-seed simulation": "simulation_repeated_seeds.csv",
 }
 
 POLICY_LABELS = {

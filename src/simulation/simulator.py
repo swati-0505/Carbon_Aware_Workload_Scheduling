@@ -50,7 +50,8 @@ def load_intensity(region):
             "Run: python src\\data\\fix_gaps.py")
     return s
 
-def run(regions=None, quick=False, jobs_per_hour=1.0, headroom=1.25, seed=42):
+def run(regions=None, quick=False, jobs_per_hour=1.0, headroom=1.25, seed=42,
+        workload_csv=None, repeated_seeds=None):
     regions = normalise_regions(regions)
     t0 = time.time()
     series = {r: load_intensity(r) for r in regions}
@@ -75,9 +76,16 @@ def run(regions=None, quick=False, jobs_per_hour=1.0, headroom=1.25, seed=42):
     rows = []
     for flex, slack in scenarios:
         ts = time.time()
-        jobs = job_generator.generate_jobs(
-            n_hours, jobs_per_hour=jobs_per_hour, flexible_fraction=flex,
-            slack_hours=slack, seed=seed)
+        if workload_csv:
+            jobs = job_generator.load_jobs(workload_csv, n_hours=n_hours)
+            if "flexible" in jobs:
+                jobs["slack"] = np.where(
+                    jobs["flexible"].astype(bool), int(slack), 0
+                ).astype(int)
+        else:
+            jobs = job_generator.generate_jobs(
+                n_hours, jobs_per_hour=jobs_per_hour, flexible_fraction=flex,
+                slack_hours=slack, seed=seed)
         capacity = headroom * baseline_scheduler.immediate_load(jobs, n_hours).max()
         base_starts, _ = baseline_scheduler.schedule(jobs, n_hours, capacity)
         if not np.array_equal(base_starts, jobs["arrival"].values):
@@ -131,9 +139,63 @@ def _row(region, flex, slack, policy, res, base, capacity):
         "n_jobs": res["n_jobs"],
     }
 
+
+def run_repeated_seeds(regions=None, seeds=(42, 43, 44), quick=True,
+                       workload_csv=None):
+    """Run repeated synthetic scenarios and save mean/std scheduling metrics."""
+    all_runs = []
+    for seed in seeds:
+        out = run(
+            regions=regions,
+            quick=quick,
+            seed=int(seed),
+            workload_csv=workload_csv,
+        )
+        out = out.copy()
+        out["seed"] = int(seed)
+        all_runs.append(out)
+
+    combined = pd.concat(all_runs, ignore_index=True)
+    group_columns = [
+        "region",
+        "flexible_fraction",
+        "slack_hours",
+        "policy",
+    ]
+    summary = combined.groupby(group_columns).agg(
+        savings_pct_mean=("savings_pct", "mean"),
+        savings_pct_std=("savings_pct", "std"),
+        mean_delay_h_mean=("mean_delay_h", "mean"),
+        violations_mean=("violations", "mean"),
+        emissions_kg_mean=("emissions_kg", "mean"),
+    ).reset_index()
+    summary.to_csv(
+        os.path.join(RESULTS_DIR, "simulation_repeated_seeds.csv"),
+        index=False,
+    )
+    print(
+        f"\nSaved: {RESULTS_DIR}/simulation_repeated_seeds.csv "
+        f"({len(seeds)} seeds)"
+    )
+    return summary
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--regions", nargs="*", default=None)
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--workload-csv")
+    ap.add_argument("--repeated-seeds", nargs="+", type=int)
     args = ap.parse_args()
-    run(args.regions, quick=args.quick)
+    if args.repeated_seeds:
+        run_repeated_seeds(
+            args.regions,
+            seeds=args.repeated_seeds,
+            quick=args.quick,
+            workload_csv=args.workload_csv,
+        )
+    else:
+        run(
+            args.regions,
+            quick=args.quick,
+            workload_csv=args.workload_csv,
+        )

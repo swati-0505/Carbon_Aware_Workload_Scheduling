@@ -10,6 +10,21 @@ This project studies carbon-aware workload scheduling on two very different grid
 2. Do savings grow with the variability of the grid (coefficient of variation, CV)?
 3. How much does forecast quality matter, and how much of the gap between a simple guess and perfect knowledge can a machine-learning forecast close?
 
+## Current results
+
+The 2023 chronological holdout shows that the validation-tuned blend is the strongest
+available project forecaster. The paper-style LSTM-XGBoost ensemble is retained as a
+methodological comparison.
+
+| Region | Horizon | Tuned blend MAE | XGBoost MAE | Paper-style ensemble MAE |
+|---|---:|---:|---:|---:|
+| India | 1 h | 3.62 | 3.70 | 11.89 |
+| India | 6 h | 8.25 | 8.76 | 17.89 |
+| India | 24 h | 9.42 | 10.40 | 17.62 |
+| UK | 1 h | 6.17 | 6.58 | 15.36 |
+| UK | 6 h | 23.83 | 26.87 | 29.55 |
+| UK | 24 h | 39.32 | 45.35 | 44.66 |
+
 ## What is in the pipeline
 
 | Stage | What it does | Main files |
@@ -135,6 +150,7 @@ Optional: `src/data/fetch_electricitymaps.py` (needs an API token, not used in t
 | `results/tables/table5_rl_scheduler.csv` | Savings, mean delay and violations for Q-learning and comparison policies |
 | `results/figures/`, `results/tables/` | Figures and tables for the report |
 | `app.py` | Interactive results dashboard (launch with `python -m streamlit run app.py`) |
+| `results/simulation_repeated_seeds.csv` | Mean and standard deviation from repeated synthetic-seed runs |
 
 ## Limitations
 
@@ -147,6 +163,26 @@ Optional: `src/data/fetch_electricitymaps.py` (needs an API token, not used in t
 - This is an adaptation, not an exact reproduction of the attached paper: the paper uses GB/FR/DE data from 2024 plus price and temperature inputs, while this project has India/UK data from 2021–2023 and no temperature or market-price series.
 - A few jobs may start after their deadline when the cluster is full. These are reported as `violations`.
 - Only two grids are compared, so conclusions about variability are descriptive rather than statistical.
+
+## Limitation mitigations
+
+- **Real workload traces:** use `python -m src.simulation.simulator --workload-csv data/workloads/trace.csv`
+  to replace the synthetic generator. The CSV requires `arrival`, `duration`, and `power_kw`,
+  with optional `job_id`, `flexible`, and `slack` columns.
+- **Weather, price, or temperature features:** place an hourly file at
+  `data/processed/{region}_external.csv` with a `timestamp` column and numeric exogenous
+  columns. The forecasting pipeline automatically merges these features when they are present.
+- **Data-quality reporting:** gap-filling now preserves source quality information in
+  `{india,uk}_quality.csv`; these files can identify originally missing and bad readings.
+- **Measured carbon-intensity sources:** if a cleaned regional file includes a
+  `carbon_intensity` column, the derivation step uses it instead of estimating from fuel mix.
+- **Repeated evaluation:** run
+  `python -m src.simulation.simulator --repeated-seeds 42 43 44 --quick` to report
+  mean, standard deviation, and seed-level scheduling variability.
+- **Additional regions:** `clean_data.py` and the dashboard data loader can accept a
+  regional processed-intensity file; add the regional name to the pipeline configuration.
+- **UK market/weather fields:** optional external exogenous files can supply market price,
+  temperature, wind, or weather observations when available and causally aligned.
 
 ## License
 
